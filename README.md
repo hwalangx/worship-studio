@@ -16,6 +16,14 @@
 
 스크린샷은 설명용 문구를 입력해 촬영했습니다. 배포본에는 찬양·가사 데이터가 없으며 빈 목록으로 시작합니다.
 
+## 한국어 / English 선택
+
+상단 언어 선택 메뉴에서 **한국어** 또는 **English**를 고릅니다. 버튼·설명·배경 이름·확인창 등 운영 화면의 언어가 바뀝니다. 찬양 제목, 가사, 사용자가 만든 폴더 이름은 번역하지 않습니다.
+
+선택한 언어는 브라우저에 저장되며 HTML 저장본에도 포함됩니다.
+
+Choose **한국어** or **English** from the language selector at the top. Interface labels, help text, background names and dialogs switch language. Song titles, lyrics and custom folder names are kept unchanged. The selection is saved in your browser and included in portable HTML backups.
+
 ## 1. 프로그램 내려받기와 실행
 
 1. 저장소 상단의 **Code → Download ZIP**을 눌러 내려받습니다.
