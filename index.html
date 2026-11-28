@@ -1,4 +1,69 @@
-<!doctype html><html lang="ko" data-type="software" data-radius="sharp"><head><meta charset="utf-8"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="description" content="찬양과 재생 목록을 관리하고 가사를 별도 화면으로 송출하는 예배 운영 콘솔"><meta name="theme-color" content="#202225"><meta name="viewport" content="width=device-width,initial-scale=1"><title>찬양 스튜디오</title><style>
+<!doctype html><html lang="ko" data-type="software" data-radius="sharp"><head>
+<!--
+Worship Studio Noncommercial License 1.0
+
+Copyright (c) 2026 hwalangx
+
+This is a custom source-available software license. It is not the MIT license,
+and it is not an OSI-approved open-source license.
+
+1. Permission
+You may use, copy, study, modify and redistribute this software and its
+documentation ("Software") without charge solely for noncommercial purposes,
+subject to these terms.
+
+2. Noncommercial purposes and church use
+Noncommercial means use that is not primarily intended for or directed toward
+commercial advantage or monetary compensation.
+
+Personal, educational and nonprofit church worship use is permitted. Ordinary
+church services remain permitted even when voluntary offerings, tithes or
+donations are collected, provided that access to the Software is not sold and
+the Software is not offered as a paid product or service.
+
+3. Commercial use requires prior written permission
+Without the copyright holder's prior written permission, you must not:
+- sell, rent, license for a fee or otherwise charge for the Software or a
+  modified version;
+- offer a paid hosted service, subscription, paid installation, integration or
+  other commercial service based on the Software;
+- bundle or redistribute it as part of a commercial product or paid package;
+- otherwise use it primarily for commercial advantage or monetary compensation.
+
+4. Notices and redistribution
+Keep this license and the copyright notice with all copies and substantial
+portions of the Software, including modified and portable HTML versions.
+Clearly identify material modifications. Any redistribution of the Software
+or modified versions must preserve these noncommercial restrictions. You may
+not grant permissions that remove or contradict them.
+
+5. Separate rights
+No trademark rights or endorsement are granted. Lyrics, music, recordings,
+images and other user-added content are not licensed by these terms. Users
+must obtain any rights needed for that content. Third-party material, if any,
+remains subject to its own terms.
+
+6. No warranty; limitation of liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW,
+THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+7. Termination
+Permission under this license ends if you breach its terms. Stop using and
+redistributing the Software unless the copyright holder grants permission
+again. Rights not expressly granted are reserved.
+
+8. Commercial permission and questions
+Request written permission from the repository owner before any commercial
+use: https://github.com/hwalangx/worship-studio/issues
+
+The English text in LICENSE is the controlling license. LICENSE.ko.md provides
+a Korean explanation.
+
+-->
+<meta charset="utf-8"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="description" content="찬양과 재생 목록을 관리하고 가사를 별도 화면으로 송출하는 예배 운영 콘솔"><meta name="theme-color" content="#202225"><meta name="viewport" content="width=device-width,initial-scale=1"><title>찬양 스튜디오</title><style>
 :root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#edf2ff;background:#0b1020}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{background:#273856;color:white;border:1px solid #52638a;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{background:#3c5180}button:disabled{opacity:.4}input,textarea,select{background:#151e32;color:white;border:1px solid #43516b;border-radius:7px;padding:10px;width:100%}select{padding:10px;width:100%;cursor:pointer}.theme-hint{font-size:11px;color:#9fb0cc;margin-top:5px}textarea{min-height:175px;resize:vertical}header{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#141e33}h1{font-size:19px;margin:0}small,.muted{color:#a8b8d6}main{display:grid;grid-template-columns:245px minmax(280px,1fr) minmax(320px,1.25fr);gap:12px;padding:12px;height:calc(100vh - 66px)}section{background:#141e33;border:1px solid #273654;border-radius:12px;padding:14px;overflow:auto}h2{font-size:15px;margin:0 0 12px}.stack{display:flex;flex-direction:column;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.song,.slide{width:100%;text-align:left;display:block;margin-bottom:8px;white-space:pre-line}.selected{border-color:#81b4ff;background:#29466e}.preview{position:relative;aspect-ratio:16/9;background:#071022;border:1px solid #384e77;border-radius:10px;overflow:hidden;display:grid;place-items:center}.preview canvas,.stage canvas{position:absolute;inset:0;width:100%;height:100%}.lyrics{position:relative;z-index:2;text-align:center;font-weight:800;line-height:1.55;white-space:pre-line;text-shadow:0 3px 18px #000,0 2px 5px #000;padding:5%;width:100%;font-size:clamp(17px,2.2vw,34px)}.stage .lyrics{font-size:clamp(28px,4.4vw,85px)}.status{color:#bcd4fa;margin:10px 0}.danger{background:#60303d}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.note{font-size:12px;color:#9fb0cc;line-height:1.6}.stage-mode{background:#050b17;overflow:hidden}.stage{width:100vw;height:100vh;position:relative;display:grid;place-items:center;background:#050b17}.stage.black{background:#000}.stage.black canvas,.stage.black .lyrics{display:none}.stage .hint{position:absolute;bottom:12px;right:15px;color:#62718d;font-size:11px;opacity:.5}.stage.full .hint{display:none}label{display:block;font-size:12px;color:#b3c5e3;margin:10px 0 5px}#editor{margin-top:16px;border-top:1px solid #354561;padding-top:14px}@media(max-width:1100px){main{grid-template-columns:220px 1fr;height:auto}section:last-child{grid-column:1/-1}}@media(max-width:650px){main{display:block}section{margin-bottom:12px}}
 
 main{grid-template-columns:minmax(160px,22fr) 12px minmax(240px,35fr) 12px minmax(240px,43fr);gap:0;min-height:0}

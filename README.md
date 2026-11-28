@@ -1,10 +1,29 @@
 # Worship Studio
 
+### Offline worship presentation software for churches
+
+[![License: Noncommercial](https://img.shields.io/badge/License-Noncommercial-d6a46c)](LICENSE) ![Runs offline](https://img.shields.io/badge/Runs-offline-386e57) ![Languages](https://img.shields.io/badge/UI-English%20%2F%20한국어-536d91)
+
 **English** · [한국어](README.ko.md)
 
 An offline HTML5 console for managing songs and sending lyrics to a separate output window. **No songs or lyrics are bundled with the application.**
 
 No installation, build step, account or server is needed. Open the downloaded HTML file in Chrome or Edge.
+
+## Start here
+
+**[Download ZIP](https://github.com/hwalangx/worship-studio/archive/refs/heads/main.zip)** · [Quick start](#1-download-and-start) · [Keyboard controls](#5-live-output-and-shortcuts) · [Report a bug](https://github.com/hwalangx/worship-studio/issues/new?template=bug_report.md) · [한국어 안내](README.ko.md)
+
+A single HTML file for preparing lyrics, organizing a service running order and sending slides to a projector. English is the default; Korean is one click away. No registration, cloud account or bundled song catalog.
+
+| For the operator | For the congregation |
+| --- | --- |
+| Searchable song library and service playlists | A clean, separate lyrics output window |
+| Click-to-live slides and keyboard navigation | Top, center or bottom text placement |
+| Multi-slide editing and blank interludes | 31 built-in animated backgrounds |
+| Portable HTML backup with your own content | A preview that follows the output aspect ratio |
+
+**Free for noncommercial use, including ordinary church services with voluntary offerings. Sales and commercial use require prior written permission.** See [LICENSE](LICENSE) and the [Korean explanation](LICENSE.ko.md). This is source-available software, not an unrestricted open-source license. No song or lyric rights are included.
 
 ## Screenshots
 
@@ -219,3 +238,9 @@ node smoke.cjs
 It checks JavaScript syntax, empty startup, storage isolation, background registration, portable snapshots and basic interface translation. Browser checks also cover English first use, switching languages and restoring a saved Korean choice.
 
 These checks do not measure projector compatibility or GPU performance. Direct execution in Chrome 142 has not been verified.
+
+## License and contributing
+
+[Worship Studio Noncommercial License 1.0](LICENSE) permits noncommercial use, modification and redistribution while keeping the notices and restrictions. Commercial use and sales need prior written permission from the repository owner. Church offerings, tithes and voluntary donations do not by themselves make ordinary worship use commercial.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or propose improvements. Do not submit copyrighted lyrics, personal saved HTML files or credentials. If this helps your service team, a GitHub star can help other churches find it.

@@ -1,0 +1,61 @@
+Worship Studio Noncommercial License 1.0
+
+Copyright (c) 2026 hwalangx
+
+This is a custom source-available software license. It is not the MIT license,
+and it is not an OSI-approved open-source license.
+
+1. Permission
+You may use, copy, study, modify and redistribute this software and its
+documentation ("Software") without charge solely for noncommercial purposes,
+subject to these terms.
+
+2. Noncommercial purposes and church use
+Noncommercial means use that is not primarily intended for or directed toward
+commercial advantage or monetary compensation.
+
+Personal, educational and nonprofit church worship use is permitted. Ordinary
+church services remain permitted even when voluntary offerings, tithes or
+donations are collected, provided that access to the Software is not sold and
+the Software is not offered as a paid product or service.
+
+3. Commercial use requires prior written permission
+Without the copyright holder's prior written permission, you must not:
+- sell, rent, license for a fee or otherwise charge for the Software or a
+  modified version;
+- offer a paid hosted service, subscription, paid installation, integration or
+  other commercial service based on the Software;
+- bundle or redistribute it as part of a commercial product or paid package;
+- otherwise use it primarily for commercial advantage or monetary compensation.
+
+4. Notices and redistribution
+Keep this license and the copyright notice with all copies and substantial
+portions of the Software, including modified and portable HTML versions.
+Clearly identify material modifications. Any redistribution of the Software
+or modified versions must preserve these noncommercial restrictions. You may
+not grant permissions that remove or contradict them.
+
+5. Separate rights
+No trademark rights or endorsement are granted. Lyrics, music, recordings,
+images and other user-added content are not licensed by these terms. Users
+must obtain any rights needed for that content. Third-party material, if any,
+remains subject to its own terms.
+
+6. No warranty; limitation of liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW,
+THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+7. Termination
+Permission under this license ends if you breach its terms. Stop using and
+redistributing the Software unless the copyright holder grants permission
+again. Rights not expressly granted are reserved.
+
+8. Commercial permission and questions
+Request written permission from the repository owner before any commercial
+use: https://github.com/hwalangx/worship-studio/issues
+
+The English text in LICENSE is the controlling license. LICENSE.ko.md provides
+a Korean explanation.
