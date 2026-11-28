@@ -1,219 +1,221 @@
-# 찬양 스튜디오 / Worship Studio
+# Worship Studio
 
-찬양을 직접 등록하고, 운영자 화면과 별도 송출 화면으로 예배 가사를 운영하는 오프라인 HTML5 프로그램입니다. **기본 찬양과 가사 데이터는 포함되어 있지 않습니다.**
+**English** · [한국어](README.ko.md)
 
-별도 설치나 서버 없이 HTML 파일을 브라우저에서 열어 사용합니다.
+An offline HTML5 console for managing songs and sending lyrics to a separate output window. **No songs or lyrics are bundled with the application.**
 
-## 화면 미리보기
+No installation, build step, account or server is needed. Open the downloaded HTML file in Chrome or Edge.
 
-### 운영자 화면
+## Screenshots
 
-![라이브러리, 재생 목록, 가사 카드, 배경 선택 및 편집 영역이 표시된 찬양 스튜디오](docs/images/studio-overview.jpg)
+### Operator console
 
-### 별도 송출 화면
+![Current English interface with library, playlists, lyric cards, backgrounds, editor and live preview](docs/images/studio-en.jpg)
 
-![새벽 언덕 십자가 배경에 예배 안내 문구가 표시된 송출 화면](docs/images/live-output.jpg)
+### Live output
 
-스크린샷은 설명용 문구를 입력해 촬영했습니다. 배포본에는 찬양·가사 데이터가 없으며 빈 목록으로 시작합니다.
+![A separate output window with a cross-at-dawn background and demonstration text](docs/images/live-output.jpg)
 
-## 한국어 / English 선택
+Screenshots use demonstration text only. The distributed application starts with an empty library. The operator screenshots show the current interface, including its language selector.
 
-상단 언어 선택 메뉴에서 **한국어** 또는 **English**를 고릅니다. 버튼·설명·배경 이름·확인창 등 운영 화면의 언어가 바뀝니다. 찬양 제목, 가사, 사용자가 만든 폴더 이름은 번역하지 않습니다.
+## 1. Download and start
 
-선택한 언어는 브라우저에 저장되며 HTML 저장본에도 포함됩니다.
+1. Select **Code → Download ZIP** on this repository.
+2. Extract the ZIP.
+3. Open `index.html` in Chrome or Edge.
+4. Select **+ Add song** to create your first song.
 
-Choose **한국어** or **English** from the language selector at the top. Interface labels, help text, background names and dialogs switch language. Song titles, lyrics and custom folder names are kept unchanged. The selection is saved in your browser and included in portable HTML backups.
+The GitHub code viewer does not run the application. Download the file and open it locally.
 
-## 1. 프로그램 내려받기와 실행
+**English is the default on first use.** Use the selector at the top to switch to **한국어**. Your selection is remembered in the browser and included in saved portable HTML files. Existing users keep their previously selected language.
 
-1. 저장소 상단의 **Code → Download ZIP**을 눌러 내려받습니다.
-2. ZIP 파일의 압축을 풉니다.
-3. `index.html`을 Chrome 또는 Edge로 엽니다.
-4. 처음 실행하면 빈 라이브러리가 표시됩니다. **+ 찬양 추가**로 시작하세요.
+Song titles, lyrics and custom folder names are never automatically translated. Section labels, interface text, background names and dialogs switch with the interface language.
 
-GitHub의 코드 보기 화면에서는 프로그램이 실행되지 않습니다. 내려받은 HTML 파일을 브라우저에서 열어 주세요.
+## 2. Workspace
 
-## 2. 화면 구성
-
-| 영역 | 용도 |
+| Area | Purpose |
 | --- | --- |
-| 왼쪽 위: 라이브러리 | 원본 찬양 등록, 검색, 폴더 관리 |
-| 왼쪽 아래: 재생 목록 | 예배·공연별 찬양 순서 구성 |
-| 가운데: 가사 카드 | 가사 선택·송출, 다중 편집, 순서 변경 |
-| 가운데 아래: 배경 라이브러리 | 움직이는 배경 선택 |
-| 오른쪽 위: 현재 송출 | 송출 미리보기, 가사 위치, 검정 화면 |
-| 오른쪽 아래: 찬양 편집 | 제목 및 선택 가사·전체 가사 수정 |
+| Upper left: Library | Original songs and library folders |
+| Lower left: Playlists | Service running orders |
+| Center: Slide cards | Select, edit, arrange and send slides live |
+| Lower center: Backgrounds | Choose animated backgrounds |
+| Upper right: Live output | Preview, text position and blackout |
+| Lower right: Song editor | Edit the selected slide or all lyrics |
 
-영역 사이 손잡이를 좌우 또는 위아래로 끌면 크기를 조절할 수 있습니다. 높이 조절선을 두 번 클릭하면 해당 영역의 기본 비율로 돌아갑니다.
+Drag the vertical and horizontal dividers to resize panels. Double-click a horizontal divider to restore its default split.
 
-주황색 테두리는 선택한 가사, 녹색 표시와 **송출 중** 배지는 현재 송출하는 가사를 나타냅니다.
+An orange border marks the selected slide. A green indicator and **LIVE** badge identify the slide currently on output.
 
-## 3. 찬양 등록과 가사 입력
+## 3. Add songs and edit lyrics
 
-1. 라이브러리에서 **+ 찬양 추가**를 누릅니다.
-2. 오른쪽 편집 영역에 **찬양 제목**을 입력합니다.
-3. **전체 가사**를 선택하고 가사를 입력합니다.
-4. **빈 줄**로 송출할 가사 박스를 구분합니다.
-5. **변경 저장 · HTML 내려받기**를 눌러 저장합니다.
+1. Select **+ Add song** in the Library.
+2. Enter a **Song title** in the editor.
+3. Select **All lyrics**.
+4. Enter the text, separating slides with a blank line.
+5. Select **Save changes · Download HTML** to keep a portable backup.
 
-입력 형식 예시:
+Example structure:
 
 ```text
-첫 화면 첫 번째 줄
-첫 화면 두 번째 줄
+First slide, line one
+First slide, line two
 
-두 번째 화면 첫 번째 줄
-두 번째 화면 두 번째 줄
+Second slide, line one
+Second slide, line two
 
-[간주]
+[Interlude]
 
-마지막 화면 가사
+Final slide
 ```
 
-- 같은 박스 안의 줄바꿈은 그대로 표시됩니다.
-- `[간주]`는 가사 없이 배경만 표시하는 빈 슬라이드입니다.
-- 일반적인 선택 가사 편집에서는 입력 전체가 한 박스의 내용이 됩니다. 여러 박스로 나누려면 **전체 가사**에서 편집하세요.
+Line breaks within a block remain on the same slide. `[Interlude]` creates a blank, background-only slide; the Korean marker `[간주]` is also supported.
 
-### 선택한 가사만 수정하기
+### Edit one slide
 
-가사 카드를 클릭하면 해당 가사가 즉시 송출되고, **선택 가사** 편집창에 표시됩니다. 편집창에서 수정할 수 있습니다.
+Click a slide card to send it live and show its text in **Selected slide**. Edit the text there. Input is committed to the data and card after about 250ms.
 
-입력한 내용은 약 250ms 뒤 데이터와 카드에 반영됩니다. 수정한 내용을 실제 화면에 다시 내보내려면 해당 카드를 다시 클릭하거나 **선택 가사 송출**을 누르세요. HTML 파일로 보관하려면 별도로 저장 버튼을 누릅니다.
+To put an edited slide on output, click its card again or select **Go live**. Editing does not automatically change the currently displayed output. Save an HTML backup when you want a portable file.
 
-## 4. 라이브러리 폴더와 재생 목록
+In Selected slide mode, all text belongs to that single slide. Use **All lyrics** to split a song into multiple slides.
 
-### 라이브러리: 원본 찬양 보관
+## 4. Library and playlists
 
-- **+ 폴더**로 폴더를 만듭니다.
-- 찬양을 원하는 라이브러리 폴더로 끌어 이동합니다.
-- 원본 찬양은 한 폴더에만 소속됩니다. **전체 찬양**은 모든 원본을 보여주는 보기입니다.
-- 폴더 이름 변경과 삭제가 가능합니다.
-- 폴더를 삭제하면 그 안의 찬양은 **미분류**로 이동합니다.
-- **선택 곡 삭제**는 원본 찬양을 삭제하며, 해당 곡은 재생 목록에서도 빠집니다.
+### Library folders hold original songs
 
-### 재생 목록: 예배별 진행 순서
+- Select **+ Folder**, then enter a name.
+- Drag a song onto a library folder to move it.
+- Each original song belongs to only one folder.
+- **All songs** is a view of the entire library, not a duplicate copy.
+- Deleting a folder moves its songs to **Unfiled**.
+- **Delete song** removes the original and its references in playlists.
 
-1. 재생 목록의 **+ 폴더**로 예배 이름을 만듭니다.
-2. 라이브러리에서 찬양을 선택합니다.
-3. 원하는 재생 목록 폴더를 선택하고 **+ 선택한 찬양 담기**를 누릅니다.
-4. 또는 라이브러리 찬양을 재생 목록 폴더로 끌어 넣습니다.
-5. 목록 옆 **↑ / ↓**로 순서를 조절하고 **×**로 목록에서 뺍니다.
+### Playlists hold running orders
 
-**같은 찬양을 여러 번 담을 수 있습니다.** 재생 목록은 원본을 참조하므로 원본 가사를 수정하면 각 목록에도 반영됩니다. 목록에서 빼거나 재생 목록 폴더를 삭제해도 원본은 남습니다.
+1. Create a folder under **Playlists**, such as Sunday Service.
+2. Select a song in the Library.
+3. Select the destination playlist folder and choose **+ Add selected song**.
+4. Alternatively, drag a library song onto a playlist folder.
+5. Use **↑ / ↓** beside an entry to change its order, or **×** to remove it.
 
-## 5. 송출 화면과 키보드 조작
+**The same song can be added more than once.** Playlist entries reference the original song, so edits to that song appear wherever it is used. Removing an entry or deleting a playlist folder does not delete the original.
 
-### 프로젝터 또는 두 번째 모니터 연결
+## 5. Live output and shortcuts
 
-1. Windows 디스플레이 설정을 **확장**으로 설정합니다.
-2. **송출 화면 열기**를 누릅니다. 창이 열리지 않으면 브라우저의 팝업 차단을 확인합니다.
-3. 새 송출 창을 프로젝터 또는 두 번째 모니터로 옮깁니다.
-4. 송출 창에서 **F11**을 눌러 전체 화면으로 전환합니다.
-5. 운영자 창으로 돌아와 가사 카드를 클릭합니다.
+### Connect a projector or second monitor
 
-운영자 창과 송출 창은 같은 컴퓨터의 같은 브라우저에서 사용하세요. 실제 출력은 모니터를 복제하는 대신 확장 화면에서 운영하는 방식입니다.
+1. In Windows display settings, select **Extend**.
+2. Select **Open output**. Allow pop-ups if the window is blocked.
+3. Move the output window to your projector or second monitor.
+4. Press **F11** in the output window for fullscreen.
+5. Return to the operator console and click a slide.
 
-| 조작 | 동작 |
+Use the same computer and browser for both windows.
+
+| Action | Result |
 | --- | --- |
-| 가사 카드 클릭 | 해당 가사 즉시 송출 |
-| → | 다음 가사 이동 및 송출 |
-| ← | 이전 가사 이동 및 송출 |
-| Space | 다음 가사 이동 및 송출 |
-| ↑ / ↓ | 가사 전환에 사용하지 않음 |
-| 선택 가사 송출 | 현재 선택 가사 송출 |
-| 검정 화면 | 배경과 가사를 검정색으로 가림 |
-| 가사 지우기 | 가사만 지우고 배경 유지 |
+| Click a slide card | Send that slide live |
+| → | Next slide and go live |
+| ← | Previous slide and go live |
+| Space | Next slide and go live |
+| ↑ / ↓ | No lyric navigation |
+| Go live | Send the selected slide |
+| Blackout | Hide both lyrics and background |
+| Clear lyrics | Remove text while keeping the background |
 
-- 첫 가사와 마지막 가사에서는 멈추며 반복해서 돌아가지 않습니다.
-- 제목·가사 입력창이나 선택 목록을 조작하는 동안에는 가사 전환 단축키가 작동하지 않습니다.
-- 검정 화면 중에도 곡과 가사를 선택할 수 있으며, **검정 화면은 직접 해제할 때까지 유지**됩니다.
-- 곡을 선택하면 첫 가사부터 시작합니다. 검색 결과에서 곡을 선택한 경우에는 검색어가 들어 있는 첫 가사로 이동합니다.
+Navigation stops at the first and last slides. Shortcuts do not navigate slides while you are editing text or using a selection menu.
 
-## 6. 가사 다중 선택·복사·삭제
+You can select songs and slides during blackout. **The screen remains black until you disable blackout.**
 
-- **체크박스:** 송출 없이 여러 가사를 선택합니다.
-- **Ctrl+클릭:** 선택을 추가하거나 해제합니다.
-- **Shift+클릭:** 연속된 범위를 선택합니다.
-- **전체 선택:** 해당 곡의 모든 가사를 선택합니다.
-- **선택 복사 / Ctrl+C:** 선택 가사와 구분값을 복사합니다.
-- **붙여넣기 / Ctrl+V:** 현재 선택 가사 뒤에 붙입니다. 다른 곡에도 붙일 수 있습니다.
-- **선택 삭제 / Delete:** 확인 후 선택 가사를 삭제합니다.
+Selecting a song normally starts with its first slide. Selecting a lyric-search result starts with its first matching slide.
 
-텍스트 입력 중에는 일반 텍스트 편집이 우선합니다. 가사 복사는 프로그램 내부에서 사용하며, 외부 문서의 텍스트 붙여넣기는 가사 편집창을 이용하세요.
+## 6. Select, copy and arrange slides
 
-가사 박스를 끌어서 순서를 바꿀 수 있습니다. 박스 위 구분 목록에서 **1절·후렴·브리지·간주** 등을 선택하면 글자색과 배경색으로 구별됩니다. 이 구분과 번호는 송출 화면에 표시되지 않습니다.
+- **Checkbox:** select slides without going live.
+- **Ctrl+click:** add or remove a slide from the selection.
+- **Shift+click:** select a range.
+- **Select all:** select every slide in the current song.
+- **Copy selected / Ctrl+C:** copy the selected slides and section labels.
+- **Paste / Ctrl+V:** insert copies after the selected slide, including into another song.
+- **Delete selected / Delete:** remove selected slides after confirmation.
 
-**+ 간주 빈 슬라이드**를 누르면 선택 가사 뒤에 배경만 표시하는 박스가 삽입됩니다.
+Clipboard shortcuts in text fields keep their normal text-editing behavior. Slide copying uses the application's internal clipboard. Paste text from other applications into the lyrics editor.
 
-## 7. 검색·배경·가사 위치
+Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. Labels have distinct colors and are visible only in the operator console.
 
-### 제목과 가사 검색
+**+ Blank slide** inserts a background-only slide after the selected slide.
 
-상단 검색창에 제목이나 가사 일부를 입력합니다. 검색은 현재 라이브러리 폴더 범위에 적용됩니다. 모든 곡에서 찾으려면 **전체 찬양**을 선택하세요.
+## 7. Search, backgrounds and text position
 
-결과의 곡을 클릭하면 검색어가 들어 있는 첫 가사 카드로 이동해 송출합니다. 제목만 일치하면 첫 가사를 표시합니다. 검색창을 비우면 해당 폴더의 전체 목록이 다시 나타납니다.
+### Search titles and lyrics
 
-### 움직이는 배경
+Enter part of a title or lyric in the top search box. Search respects the selected library folder; choose **All songs** to search the whole library.
 
-곡을 선택한 뒤 하단 **배경 라이브러리**의 썸네일을 클릭하세요. 선택한 곡에 배경이 저장됩니다. 총 **31종**의 배경이 포함되어 있으며 인터넷 없이 작동합니다.
+Click a result to jump to and send its first matching lyric slide. If only the title matches, it opens the first slide. Clear the search box to show all songs in the selected folder.
 
-현재 송출하는 곡의 배경을 바꾸면 송출에도 적용됩니다. 검정 화면이 켜져 있다면 검정 상태는 유지됩니다.
+### Animated backgrounds
 
-### 가사 위치와 미리보기
+Select a song, then click a thumbnail in **Backgrounds**. The selection is saved for that song. All **31 backgrounds** work offline.
 
-오른쪽의 **가사 위치**에서 **위·가운데·아래**를 선택합니다. 미리보기와 송출 화면에 반영됩니다.
+Changing the current live song's background updates output. Blackout remains enabled if it was already on.
 
-미리보기는 송출 창의 화면 비율과 글자 배치를 기준으로 축소합니다. 송출 창을 열기 전에는 1920×1080을 기본 기준으로 사용합니다. 미리보기 영역 크기를 조절해도 실제 송출 창의 크기는 바뀌지 않습니다.
+### Position and preview
 
-## 8. 저장·백업과 다른 컴퓨터로 이동
+Choose **Top**, **Center** or **Bottom** under **Text position**.
 
-### 브라우저 저장과 HTML 저장의 차이
+The preview scales the actual output layout to fit its panel, preserving text wrapping and aspect ratio. Before an output window is opened, the default reference is 1920×1080. Resizing the preview panel does not resize the output window.
 
-| 방식 | 저장 위치와 용도 |
+## 8. Save, back up and move to another computer
+
+| Storage method | Purpose |
 | --- | --- |
-| 작업 중 자동 저장 | 현재 컴퓨터의 브라우저 저장 공간 |
-| HTML 저장 | 데이터와 설정을 포함한 새 HTML 파일 내려받기 |
+| Browser autosave | Continue working in the current browser |
+| Save HTML | Download a new file containing data and settings |
 
-상단 **HTML 저장** 또는 편집 영역의 **변경 저장 · HTML 내려받기**를 누르면 다음 형식으로 파일을 내려받습니다.
+Select **Save HTML** or **Save changes · Download HTML** to download a file such as:
 
 ```text
 worship_clean_console_studio_20261128120405.html
 ```
 
-한국 시간 기준 **년월일시분초**가 붙습니다. 원본 파일을 덮어쓰지는 않습니다.
+The suffix is `yyyymmddhhmmss` in Korea Standard Time. The original file is not overwritten.
 
-### 다른 컴퓨터에서 이어서 사용하기
+To move your work:
 
-1. 현재 컴퓨터에서 **HTML 저장**을 누릅니다.
-2. 내려받은 HTML을 USB 등에 복사합니다.
-3. 다른 컴퓨터에서 해당 파일을 Chrome 또는 Edge로 엽니다.
+1. Save an HTML file on the current computer.
+2. Copy that downloaded file to the other computer.
+3. Open it in Chrome or Edge.
 
-파일에는 찬양·가사·간주·구분·곡별 배경·폴더·재생 목록·주요 화면 설정이 포함됩니다. 같은 브라우저에 데이터가 이미 있으면 저장 시각을 비교하여 **더 최신인 데이터를 우선**합니다. 오래된 저장본을 열었다고 최근 브라우저 작업을 덮어쓰지는 않습니다.
+The saved file includes songs, lyrics, blank slides, section labels, backgrounds, folders, playlists, interface language and main panel settings.
 
-브라우저 데이터를 삭제하기 전이나 예배 준비를 마친 후에는 HTML 파일을 따로 보관하세요. 최신 프로그램의 `index.html`만 다시 내려받으면 다른 PC에 개인 찬양이 따라오는 것은 아닙니다. **자신의 데이터가 들어 있는 저장본**을 가져가야 합니다.
+If the destination browser already has data, saved timestamps determine which data is newer. Opening an older portable file does not automatically overwrite more recent browser work.
 
-저장소의 기본 프로그램에는 찬양이 없지만 사용자가 만든 저장본에는 입력한 가사가 들어 있습니다. 개인 저장본과 배포용 파일을 구분해 보관하세요.
+Back up before clearing browser data and after preparing a service. Downloading the repository's empty `index.html` does not transfer your songs: take your own saved HTML file.
 
-## 9. 문제 해결
+Personal saved HTML files contain your entered lyrics. Keep them separate from the empty distribution file.
 
-| 증상 | 확인할 내용 |
+## 9. Troubleshooting
+
+| Problem | Check |
 | --- | --- |
-| 송출 창이 열리지 않음 | 팝업 차단을 해제하고 다시 열기 |
-| 검정 화면만 보임 | 운영자 화면에서 검정 화면 ON 여부 확인 |
-| 새 가사가 안 보임 | 가사 카드를 다시 클릭하거나 선택 가사 송출 누르기 |
-| 검색 결과가 없음 | 전체 찬양 보기 선택 후 제목 또는 가사 일부로 검색 |
-| 다른 컴퓨터에 찬양이 없음 | 기본 index.html이 아닌 개인 HTML 저장본을 열었는지 확인 |
-| 배경 움직임이 끊김 | 다른 무거운 프로그램을 닫거나 단순한 배경으로 변경 |
-| 프로그램 업데이트가 안 보임 | 운영자·송출 창을 닫고 새 HTML 파일로 다시 열기 |
+| Output window does not open | Allow pop-ups, then try Open output again |
+| Output stays black | Check whether Blackout is on |
+| Edited lyrics do not appear on output | Click the slide again or select Go live |
+| Search finds no songs | Select All songs and try part of a title or lyric |
+| Another computer shows no songs | Open your personal saved HTML, not the empty distribution |
+| Animation stutters | Close heavy applications or select a simpler background |
+| The old interface still appears | Close both windows and reopen the updated HTML |
+| Interface remains Korean after updating | A previous language choice is retained; select English at the top |
 
-운영자 새로고침 후에도 송출 연결을 복구하도록 여러 통신 방식을 사용합니다. 다만 브라우저의 로컬 파일 보안 정책에 따라 달라질 수 있으므로, 실제 예배 전 같은 PC에서 두 창 연결과 전체 화면을 확인하세요.
+Multiple communication methods help reconnect output after a console refresh. Local-file browser policies can vary. Check both windows, fullscreen and your projector on the actual service computer before use.
 
-## 개발 및 검증
+## Development and verification
 
-설치·빌드 과정 없이 `index.html`로 실행합니다. Node.js가 있다면 다음 기본 검사를 실행할 수 있습니다.
+No build step is required. Run the included smoke check with Node.js:
 
 ```sh
 node smoke.cjs
 ```
 
-이 검사는 JavaScript 문법, 빈 라이브러리 시작, 저장 키 분리, 배경 등록, 포터블 스냅샷을 확인합니다. 실제 프로젝터 연결이나 GPU 성능을 보증하는 검사는 아닙니다. Chrome 142에서의 직접 실행 검증은 수행하지 않았습니다.
+It checks JavaScript syntax, empty startup, storage isolation, background registration, portable snapshots and basic interface translation. Browser checks also cover English first use, switching languages and restoring a saved Korean choice.
+
+These checks do not measure projector compatibility or GPU performance. Direct execution in Chrome 142 has not been verified.
