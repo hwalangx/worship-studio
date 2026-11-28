@@ -1,0 +1,849 @@
+<!doctype html><html lang="ko" data-type="software" data-radius="sharp"><head><meta charset="utf-8"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="description" content="찬양과 재생 목록을 관리하고 가사를 별도 화면으로 송출하는 예배 운영 콘솔"><meta name="theme-color" content="#202225"><meta name="viewport" content="width=device-width,initial-scale=1"><title>찬양 스튜디오</title><style>
+:root{font-family:system-ui,'Malgun Gothic',sans-serif;color:#edf2ff;background:#0b1020}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{background:#273856;color:white;border:1px solid #52638a;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{background:#3c5180}button:disabled{opacity:.4}input,textarea,select{background:#151e32;color:white;border:1px solid #43516b;border-radius:7px;padding:10px;width:100%}select{padding:10px;width:100%;cursor:pointer}.theme-hint{font-size:11px;color:#9fb0cc;margin-top:5px}textarea{min-height:175px;resize:vertical}header{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#141e33}h1{font-size:19px;margin:0}small,.muted{color:#a8b8d6}main{display:grid;grid-template-columns:245px minmax(280px,1fr) minmax(320px,1.25fr);gap:12px;padding:12px;height:calc(100vh - 66px)}section{background:#141e33;border:1px solid #273654;border-radius:12px;padding:14px;overflow:auto}h2{font-size:15px;margin:0 0 12px}.stack{display:flex;flex-direction:column;gap:9px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.song,.slide{width:100%;text-align:left;display:block;margin-bottom:8px;white-space:pre-line}.selected{border-color:#81b4ff;background:#29466e}.preview{position:relative;aspect-ratio:16/9;background:#071022;border:1px solid #384e77;border-radius:10px;overflow:hidden;display:grid;place-items:center}.preview canvas,.stage canvas{position:absolute;inset:0;width:100%;height:100%}.lyrics{position:relative;z-index:2;text-align:center;font-weight:800;line-height:1.55;white-space:pre-line;text-shadow:0 3px 18px #000,0 2px 5px #000;padding:5%;width:100%;font-size:clamp(17px,2.2vw,34px)}.stage .lyrics{font-size:clamp(28px,4.4vw,85px)}.status{color:#bcd4fa;margin:10px 0}.danger{background:#60303d}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.note{font-size:12px;color:#9fb0cc;line-height:1.6}.stage-mode{background:#050b17;overflow:hidden}.stage{width:100vw;height:100vh;position:relative;display:grid;place-items:center;background:#050b17}.stage.black{background:#000}.stage.black canvas,.stage.black .lyrics{display:none}.stage .hint{position:absolute;bottom:12px;right:15px;color:#62718d;font-size:11px;opacity:.5}.stage.full .hint{display:none}label{display:block;font-size:12px;color:#b3c5e3;margin:10px 0 5px}#editor{margin-top:16px;border-top:1px solid #354561;padding-top:14px}@media(max-width:1100px){main{grid-template-columns:220px 1fr;height:auto}section:last-child{grid-column:1/-1}}@media(max-width:650px){main{display:block}section{margin-bottom:12px}}
+
+main{grid-template-columns:minmax(160px,22fr) 12px minmax(240px,35fr) 12px minmax(240px,43fr);gap:0;min-height:0}
+main>section{min-width:0;min-height:0;overflow:auto;scrollbar-gutter:stable}
+.splitter{padding:0;border:0;border-radius:0;background:transparent;cursor:col-resize;touch-action:none;position:relative}
+.splitter:before{content:'';display:block;width:3px;height:48px;background:#52638a;border-radius:3px;margin:auto}
+.splitter:hover,.splitter:focus-visible{background:#29466e}
+body.resizing{cursor:col-resize;user-select:none}
+.status.on-air{color:#65ed98;font-weight:700}
+@media(max-width:900px){main{display:flex;flex-direction:column;height:auto;gap:12px}main>section{max-height:75vh;flex:none}.splitter{display:none}}
+header{flex-wrap:wrap}.search-box{flex:1 1 220px;max-width:420px}.search-box label{margin:0 0 4px}body:not(.stage-mode) #app{height:100vh;display:flex;flex-direction:column}main{flex:1;min-height:0;height:auto}.song:disabled{cursor:not-allowed}.black-active{background:#735015;border-color:#e8bb62}@media(max-width:900px){body:not(.stage-mode) #app{height:auto}main{flex:none;min-height:0}}  .slide-card{border:1px solid #354561;border-radius:9px;margin-bottom:10px;padding:7px}.slide-card.selected{border-color:#81b4ff}.slide-card .slide{margin-bottom:4px}.tag-label{display:flex;align-items:center;gap:8px;margin:0;padding:3px}.slide-tag{padding:5px 8px;font-size:12px}  .slide-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}.drag-grip{cursor:grab;color:#a8b8d6;font-size:24px;padding:0 5px}.slide-card{cursor:grab}.slide-card.dragging{opacity:.4}.slide-card.drop-before{box-shadow:0 -4px 0 #65ed98}.slide-card.drop-after{box-shadow:0 4px 0 #65ed98}.slide-tag{cursor:pointer}  .slide-check{width:18px;height:18px;flex:none;cursor:pointer}.multi-selected{background:#203f53;border-color:#65ed98}.bulk-tools{position:sticky;top:0;background:#141e33;padding:8px 0;z-index:3}#selectionCount{font-size:12px;color:#65ed98} 
+:root{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#536b92 #101a2c}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#101a2c;border-radius:12px}::-webkit-scrollbar-thumb{background:#536b92;border:2px solid #101a2c;border-radius:12px}::-webkit-scrollbar-thumb:hover{background:#7f9bc4}
+button{background:linear-gradient(180deg,#304768,#22334f);border-color:#4a6386;border-radius:11px;box-shadow:0 2px 5px #0003;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover:not(:disabled){background:linear-gradient(180deg,#425f8a,#30496d);border-color:#8aaddef0;box-shadow:0 3px 9px #0004}button:active:not(:disabled){box-shadow:inset 0 2px 4px #0004}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8fc2ff;outline-offset:2px}button:disabled{cursor:default}
+button.danger{background:linear-gradient(180deg,#743747,#542938);border-color:#985366}button.black-active{background:linear-gradient(180deg,#8a631d,#614310);border-color:#e8bb62}
+.slide-card{border-radius:13px;background:#18253a}.slide-card.selected{background:#243e5d;border-color:#81b4ff}.slide-card.multi-selected{background:#1b3c45;border-color:#65ed98}
+.slide{box-shadow:none}.slide-tag{background:#111e32;font-weight:700;border-radius:9px}.position-setting{display:flex;gap:12px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#101b2e;border:1px solid #304463;border-radius:12px}.position-setting label{margin:0;white-space:nowrap}.position-setting select{width:auto;flex:1}
+.preview[data-position="top"],.stage[data-position="top"]{align-items:start}
+.preview[data-position="middle"],.stage[data-position="middle"]{align-items:center}
+.preview[data-position="bottom"],.stage[data-position="bottom"]{align-items:end}
+.stage .lyrics{padding:5vh 5vw}.preview .lyrics{padding:5%}
+.splitter,.splitter:hover:not(:disabled){background:transparent;box-shadow:none;border:0;border-radius:6px}.splitter:hover:not(:disabled){background:#29466e}
+
+.preview{display:block;position:relative}
+.preview-viewport{position:absolute;left:0;top:0;transform-origin:top left;display:grid;place-items:center;pointer-events:none}
+.preview-viewport .lyrics{font-size:85px;line-height:1.55;font-weight:800;padding:54px 96px;align-self:auto}
+.preview-viewport[data-position="top"]{align-items:start}
+.preview-viewport[data-position="middle"]{align-items:center}
+.preview-viewport[data-position="bottom"]{align-items:end}
+
+/* Studio console layout */
+body:not(.stage-mode){background:#18191b;color:#e6e7e9}
+body:not(.stage-mode) header{background:linear-gradient(#36373a,#2a2b2e);border-bottom:1px solid #111;padding:10px 16px;gap:14px;flex-shrink:0}
+h1{font-size:17px;letter-spacing:.02em}.brand-mark{color:#f0a365;margin-right:5px}header small{font-size:11px;color:#afb0b5}
+main{padding:0;grid-template-columns:minmax(160px,18fr) 7px minmax(240px,55fr) 7px minmax(240px,27fr)}
+main>section{border:0;border-radius:0;background:#252628;padding:12px}
+#songsPanel{background:#303133}#slidesPanel{background:#18191b}#previewPanel{background:#292a2d}
+h2{font-size:13px;font-weight:650}.panel-heading{display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.04em;padding-bottom:11px;border-bottom:1px solid #414246}
+.heading-en{margin-left:auto;font-size:9px;color:#92949a}.library-label{color:#b9bbc1;font-size:11px;margin:16px 0 10px;text-transform:uppercase}
+.song{font-size:12px;padding:10px 12px;margin-bottom:3px;border:1px solid transparent;border-radius:5px;background:transparent;box-shadow:none;color:#d3d5d9}
+.song:hover:not(:disabled){background:#414245;box-shadow:none;border-color:#57585b}
+.song.selected{background:#53504b;border-color:#b88252;box-shadow:inset 3px 0 #e9a264;color:#fff}
+button{font-size:12px;padding:8px 11px;border-radius:6px;background:linear-gradient(#4a4c50,#3a3c40);border-color:#5a5c61;box-shadow:0 1px 2px #0003}
+button:hover:not(:disabled){background:#575a60;border-color:#83868c;box-shadow:none}
+#openStage,#send{background:#bc7946;border-color:#df9b64;color:#fff}#openStage:hover,#send:hover{background:#cc8b55}
+input,select,textarea{background:#202124;border-color:#505157;border-radius:5px;font-size:12px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline-color:#e6a86e}
+.search-box{max-width:320px}.search-box label{font-size:10px;color:#b9bbc0}.search-box input{padding:8px 10px}
+.slide-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px;border-bottom:1px solid #3a3b3e;padding-bottom:10px}
+#slideHeading{margin:0;font-size:13px;color:#e2e3e7}.thumb-size{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font-size:10px;color:#9a9da4}.thumb-size input{width:85px;accent-color:#dc9860;padding:0}
+.bulk-tools{background:#18191b;margin:0 0 8px;padding:6px 0;gap:5px}.bulk-tools button{font-size:11px;padding:6px 8px}
+#slideList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-width,210px)),1fr));gap:12px;align-items:start;padding:4px 2px 12px}
+.slide-card{min-width:0;border:2px solid #45464b;border-radius:5px;padding:0;margin:0;background:#2f3033;overflow:hidden;box-shadow:0 2px 5px #0004}
+.slide-card.selected{border-color:#e5a063;background:#4b3b2e;box-shadow:0 0 0 1px #e5a06355}
+.slide-card.multi-selected{background:#353e3c;border-color:#7bb6a0}.slide-card.selected.multi-selected{border-color:#edaa70}
+.slide-meta{margin:0;padding:5px 7px;gap:5px;background:#28292c;height:32px}.slide-check{accent-color:#de9e67;width:14px;height:14px}.drag-grip{font-size:18px;color:#8b8e95;padding:0 2px}
+.slide-tag{background:transparent;border:0;border-radius:3px;font-size:11px;padding:2px 4px;height:24px;width:100%}.slide-tag option{background:#252629}
+button.slide-thumbnail{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;margin:0;padding:10%;border:0;border-radius:0;overflow:hidden;box-shadow:none;container-type:inline-size}
+button.slide-thumbnail:hover:not(:disabled){filter:brightness(1.12);border:0;box-shadow:none}
+.thumbnail-text{display:block;white-space:pre-line;overflow-wrap:anywhere;text-align:center;line-height:1.5;font-weight:650;color:#fff;text-shadow:0 1px 4px #000;font-size:clamp(7px,4.2cqw,14px);max-height:100%;overflow:hidden}
+.slide-caption{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;font-size:10px;line-height:1.2;color:#bcbec5;background:#303135}
+.slide-card.selected .slide-caption{background:#6b4c32;color:#fff}
+#slidesPanel>.toolbar:not(.bulk-tools){border-top:1px solid #383a3e;padding-top:12px}
+.preview{border-color:#4c4d52;border-radius:3px}.position-setting{background:#222326;border-color:#424348;border-radius:5px;padding:7px 9px}.position-setting label{font-size:11px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#77cd91;box-shadow:0 0 8px #77cd9144}
+.status{font-size:12px;padding:8px 0}.status.on-air{color:#7fdfa0}
+#editor{border-color:#45464b;margin-top:18px;padding-top:16px}#editor h2{color:#b9bbc1;font-size:12px;text-transform:uppercase}
+label{color:#b4b7bf}small,.muted,.note{color:#999da7}.note{font-size:11px}#selectionCount{color:#d6ab85}
+.splitter,.splitter:hover:not(:disabled){width:7px;background:#131416;border-radius:0}.splitter:before{width:2px;height:35px;background:#5a5d63}.splitter:hover:not(:disabled){background:#63482f}
+*{scrollbar-color:#62646b #242528}::-webkit-scrollbar-track{background:#242528}::-webkit-scrollbar-thumb{background:#62646b;border-color:#242528}::-webkit-scrollbar-thumb:hover{background:#8b8e96}
+@media(max-width:900px){main{display:flex;gap:0}main>section{max-height:75vh;border-bottom:1px solid #111}.slide-heading-row{flex-wrap:wrap}header{gap:8px}}
+.slide-card.drop-before{box-shadow:-4px 0 0 #edaa70}.slide-card.drop-after{box-shadow:4px 0 0 #edaa70}
+.folder-actions{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.folder-actions button{font-size:10px;padding:5px 7px}
+.folder-row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;text-align:left;background:transparent;border:1px solid transparent;box-shadow:none;margin:2px 0;padding:7px 8px;color:#c9ccd2}
+.folder-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folder-row.active{background:#48443e;border-color:#b08259;color:#ffca9b}.folder-row small{font-size:10px;color:#a8aab1}.folder-row.folder-drop{border:1px dashed #f1b478;background:#60452f}
+.folder-move{display:flex;gap:5px;margin:10px 0}.folder-move select{min-width:0;font-size:11px;padding:6px}.folder-move button{flex-shrink:0;font-size:10px;padding:6px}
+.playlist-area{border-top:1px solid #55565b;margin-top:24px;padding-top:18px}.playlist-add{width:100%;margin-top:12px;border-style:dashed;color:#ecc29e;background:#3b342e}
+.playlist-entry{display:flex;align-items:center;border-bottom:1px solid #414247;gap:3px;padding:4px 0}.playlist-song{min-width:0;flex:1;background:transparent;border:0;box-shadow:none;text-align:left;font-size:11px;overflow-wrap:anywhere;padding:7px 4px}.playlist-song.active{color:#ffc18d;background:#4b3b2e}.entry-tools{display:flex;gap:2px}.entry-tools button{font-size:10px;padding:3px 5px}
+#songList{max-height:38vh;overflow:auto;padding-right:2px}
+
+#songsPanel{display:grid;grid-template-rows:minmax(100px,60fr) 12px minmax(100px,40fr);padding:0;overflow:hidden;min-height:0}
+#libraryArea,#playlistArea{min-height:0;min-width:0;overflow:auto;padding:12px;scrollbar-gutter:stable}
+#playlistArea{margin:0;border:0}
+#libraryPlaylistSplitter{display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;background:#202123;border-top:1px solid #44464a;border-bottom:1px solid #171819;outline-offset:-2px}
+#libraryPlaylistSplitter span{width:38px;height:3px;background:#73767e;border-radius:4px}
+#libraryPlaylistSplitter:hover,#libraryPlaylistSplitter:focus-visible{background:#63482f}
+#libraryPlaylistSplitter:hover span{background:#efb483}
+body.resizing-rows{cursor:row-resize;user-select:none}
+#songList{max-height:none;overflow:visible;padding-right:0}
+@media(max-width:900px){#songsPanel{height:75vh;max-height:75vh;flex-shrink:0}}
+
+.edit-mode-tabs{display:flex;gap:4px;padding:4px;background:#1d1e21;border:1px solid #44464c;border-radius:7px;margin-top:14px}
+.edit-mode-tabs button{flex:1;background:transparent;border-color:transparent;box-shadow:none;color:#b7bbc4}
+.edit-mode-tabs button.active{background:#64482f;color:#ffd0aa;border-color:#ae7d51}
+#lyricsEditorHint{margin:5px 0 9px}#lyricsInput{min-height:190px;line-height:1.65}
+
+.folder-move[hidden]{display:none}
+#previewPanel,#slidesPanel{display:grid;min-height:0;padding:0;overflow:hidden}
+#previewPanel{grid-template-rows:minmax(100px,48fr) 12px minmax(100px,52fr)}
+#slidesPanel{grid-template-rows:minmax(100px,76fr) 12px minmax(100px,24fr)}
+#liveArea,#editArea,#slidesWorkspace,#backgroundArea{min-width:0;min-height:0;overflow:auto;padding:12px;scrollbar-gutter:stable}
+#editor{border:0;margin:0;padding:0}
+.horizontal-divider{display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;background:#202123;border-top:1px solid #47494e;border-bottom:1px solid #111;outline-offset:-2px}
+.horizontal-divider>span{width:38px;height:3px;border-radius:5px;background:#777b83}
+.horizontal-divider:hover,.horizontal-divider:focus-visible{background:#63482f}
+.background-heading{display:flex;align-items:center;gap:15px;border-bottom:1px solid #414348;padding-bottom:8px}
+.background-heading h2{margin:0;white-space:nowrap}.background-heading>span{font-size:11px;color:#b6a18d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#backgroundArea{background:#232427}
+#backgroundGallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:4px 0}
+button.background-tile{padding:0;border:2px solid #494c52;border-radius:5px;overflow:hidden;background:#2e3034;text-align:left}
+button.background-tile.active{border-color:#eda469;box-shadow:0 0 0 1px #eda46955}
+.background-swatch{display:grid;place-items:center;aspect-ratio:16/9;position:relative;overflow:hidden}
+.background-swatch:before{content:'';position:absolute;inset:-80%;background:radial-gradient(ellipse,rgba(154,199,255,.18),transparent 60%);animation:backgroundGlow 12s ease-in-out infinite alternate}
+.background-swatch>span{z-index:1;color:#ffffff77;font-size:18px}
+.background-name{display:block;padding:7px;font-size:10px;color:#d9dbe1}
+@keyframes backgroundGlow{from{transform:translate(-15%,-5%)}to{transform:translate(20%,12%)}}
+@media(prefers-reduced-motion:reduce){.background-swatch:before{animation:none}}
+@media(max-width:900px){#previewPanel,#slidesPanel{height:85vh;max-height:85vh;flex-shrink:0}}
+
+#liveArea{display:flex;flex-direction:column;gap:0;overflow:auto}
+#liveArea>h2,#liveArea>.position-setting,#liveArea>.note,#liveArea>.status,#liveArea>.toolbar{flex-shrink:0}
+#previewFit{flex:1 1 0;min-height:60px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100%}
+#previewFit>.preview{flex:none;min-width:0;min-height:0;max-width:100%;max-height:100%;margin:0}
+#liveArea>.status{margin:5px 0;padding:5px 0}
+#liveArea>.toolbar{margin-top:5px}
+#previewGeometryNote{margin:6px 0;font-size:10px}
+.reference-thumb{position:absolute;inset:0;width:100%;height:100%}.background-swatch:has(.reference-thumb):before{display:none}.slide-tag{border:1px solid #ffffff20;border-radius:6px;padding:2px 7px;transition:background-color .15s,color .15s}.slide-tag:focus-visible{outline-offset:1px}
+.bulk-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:4;padding:8px 0;border-bottom:1px solid #3b3d42;box-shadow:0 5px 8px #18191b}
+.toolbar-divider{height:22px;width:1px;background:#53555b;margin:0 5px;flex:none}
+
+/* Refined presentation console */
+:root{--studio-accent:#e3a56b;--studio-divider:#111214}
+body:not(.stage-mode){font-family:'Segoe UI','Malgun Gothic',sans-serif}
+body:not(.stage-mode) header{min-height:64px;padding:9px 14px;background:linear-gradient(180deg,#37383b,#2c2d30);gap:18px}
+header h1{font-size:16px;font-weight:650;display:flex;align-items:center;gap:7px}
+.brand-mark{display:grid;place-items:center;background:#48392d;border:1px solid #ac794a;border-radius:5px;width:25px;height:25px;font-size:12px}
+.studio-edition{font-size:9px;letter-spacing:.1em;color:#aaaeb7;border:1px solid #5b5d63;border-radius:3px;padding:2px 4px;margin-left:3px}
+header small{display:block;margin-top:5px;font-size:10px;color:#a7abb3}.header-separator{padding:0 7px;color:#656972}
+.header-live-state{font-size:10px;letter-spacing:.04em;border:1px solid #50545a;background:#232529;border-radius:4px;padding:7px 10px;color:#aeb2b9}
+.header-live-state[data-state="live"]{color:#8ce3ad;border-color:#3d7653;background:#23382a}.header-live-state[data-state="black"]{color:#f5c476;border-color:#8a6d36;background:#3c3323}
+.search-box{max-width:390px}.search-box input{border-radius:5px;border-color:#4b4e54;background:#1e2023;font-size:12px;padding:8px 11px}
+body:not(.stage-mode) main{border-top:1px solid #484a4f}
+#libraryArea,#playlistArea{background:#2e3033;padding:10px}
+.panel-heading{font-size:11px;letter-spacing:.06em;border-bottom:1px solid #43464b;margin-bottom:9px;padding:3px 0 10px;color:#e2e4e9}
+.heading-en{font-size:8px;color:#8e939e}
+.folder-actions{gap:3px;margin:8px 0 12px}
+.folder-actions button{padding:5px 7px;font-size:10px;border-radius:4px}
+.folder-row{font-size:11px;margin:1px 0;border-radius:3px;padding:6px 8px}
+.folder-row.active{background:#504235;border-color:#966b45;box-shadow:inset 2px 0 #e3a56b}
+.library-label{font-size:10px;margin:15px 0 7px;color:#8f959f}
+.song{border-radius:3px;padding:8px 9px;font-size:11px;margin-bottom:2px}
+.song.selected{background:#51463c;color:#ffe0c4;border-color:#a17752;box-shadow:inset 3px 0 #e5a66b}
+.playlist-entry{padding:2px 0}.playlist-add{border-radius:4px;font-size:11px;padding:8px}
+.playlist-song{font-size:11px}.entry-tools button{font-size:10px}
+#slidesWorkspace{background:#191a1c;padding:0 12px 12px}
+.slide-heading-row{position:sticky;top:0;background:#242629;border-bottom:1px solid #090a0b;margin:0 -12px;padding:10px 12px;gap:9px;z-index:6;min-height:45px}
+.workspace-icon{color:#b8bdc7;font-size:17px}
+#slideHeading{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb-size{font-size:9px}.thumb-size input{width:70px}
+.bulk-tools{position:sticky;top:45px;z-index:5;background:#292b2e;margin:0 -12px 10px;padding:7px 12px;gap:4px;border-bottom:1px solid #111;box-shadow:0 3px 6px #0002}
+.bulk-tools button{border-radius:4px;padding:6px 8px;font-size:10px}
+#selectionCount{font-size:10px;padding:0 5px;color:#e0ae80}.toolbar-divider{height:20px;margin:0 4px}
+#slidesWorkspace>.note{font-size:10px;line-height:1.5;margin:10px 0;color:#9197a2}
+#slideList{gap:10px}
+.slide-card{position:relative;background:#303237;border:2px solid #42464d;border-radius:4px;box-shadow:0 2px 3px #0003}
+.slide-card.selected{border-color:#e6a26a;box-shadow:0 0 0 1px #e6a26a33}
+.slide-card.multi-selected{border-color:#a3afb9}
+.slide-card.selected.multi-selected{border-color:#e6a26a}
+.slide-card.onair{border-color:#71c991;box-shadow:0 0 0 1px #71c99144}
+.slide-card.selected.onair{border-color:#e6a26a;box-shadow:inset 0 0 0 1px #71c991,0 0 0 1px #e6a26a44}
+.slide-meta{background:#2c2f34;padding:3px 6px;height:29px;gap:4px}
+.slide-check{height:12px;width:12px}.drag-grip{font-size:16px}
+.slide-tag{font-size:10px;border-radius:4px;height:22px}
+.slide-caption{font-size:9px;padding:5px 7px;background:#34373c}
+.slide-card.selected .slide-caption{background:#775435}.slide-card.onair .slide-caption{background:#284736}
+.onair-badge{display:none;position:absolute;right:6px;bottom:28px;background:#153e2de8;border:1px solid #71c99177;color:#a3f0bb;font-size:8px;letter-spacing:.02em;padding:3px 5px;border-radius:3px;pointer-events:none}
+.slide-card.onair .onair-badge{display:block}
+#liveArea{background:#232529;padding:10px}#editArea{background:#2c2e32;padding:10px}
+.position-setting{padding:5px 8px;margin-bottom:8px;background:#1e2023;border-color:#42464c;border-radius:4px}
+.position-setting select{font-size:11px;padding:5px}
+.preview{border-radius:2px;border-color:#51565f}#previewFit{background:#15171b;border:1px solid #121316;border-radius:3px}
+#previewGeometryNote{font-size:9px;color:#9299a5}
+#liveArea .status{border-top:1px solid #3e4249;font-size:11px}
+#black,#clear{font-size:10px;padding:7px 9px;border-radius:4px}
+.editor-panel-title{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #45494f;padding-bottom:10px;margin-bottom:12px!important;font-size:11px!important;color:#e0e3e9!important}
+.editor-panel-title>span{font-size:8px;color:#9298a3;letter-spacing:.08em}
+#editor label{font-size:10px;color:#b0b6c0}#editor input,#lyricsInput{background:#202226;border-color:#4b5058;border-radius:4px}
+.edit-mode-tabs{margin-top:12px;padding:3px;border-radius:4px;background:#202226;border-color:#484d55}
+.edit-mode-tabs button{font-size:10px;border-radius:3px;padding:6px}
+#lyricsEditorHint{font-size:10px;line-height:1.5}#lyricsInput{font-size:13px;line-height:1.7}
+#saveSong{border-radius:4px;font-size:11px}
+#backgroundArea{padding:9px 12px;background:#25272b}
+.background-heading{padding-bottom:8px;gap:10px}.background-heading h2{font-size:11px;display:flex;align-items:center;gap:7px}
+.media-type-label{font-size:8px;letter-spacing:.08em;color:#929aa6;border:1px solid #535861;border-radius:3px;padding:2px 4px}
+#backgroundSongLabel{font-size:10px}#backgroundArea>.note{font-size:9px;margin:7px 0}
+#backgroundGallery{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.background-name{font-size:9px;padding:6px}
+.studio-statusbar{height:25px;min-height:25px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:0 12px;background:#282a2e;border-top:1px solid #4a4e55;color:#a0a7b3;font-size:9px}
+.studio-statusbar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studioOutputStatus{color:#9ec8aa;max-width:36%}kbd{font-family:inherit;background:#393d44;border:1px solid #535965;border-radius:3px;padding:1px 4px;font-size:8px;color:#d7dce5;margin:0 2px}
+.horizontal-divider,#libraryPlaylistSplitter{background:#16181b;border-top-color:#454951;height:12px}
+.horizontal-divider>span,#libraryPlaylistSplitter span{background:#606773;width:32px}
+@media(max-width:900px){.slide-heading-row{position:relative;top:auto}.bulk-tools{top:0}.studio-statusbar{position:sticky;bottom:0;z-index:8}.statusbar-shortcuts{display:none}.header-live-state{padding:6px}}
+
+/* Taste: neutral surfaces, consistent scale, clear operational hierarchy */
+:root{--ui-canvas:#191b1e;--ui-panel:#24262a;--ui-panel-alt:#2b2e33;--ui-control:#33373d;--ui-border:#444a53;--ui-text:#f0f1f3;--ui-muted:#b0b7c2;--ui-accent:#edb47c;--ui-live:#9bdfb2;--ui-gap:12px;--ui-radius:5px}
+body:not(.stage-mode){background:var(--ui-canvas);color:var(--ui-text);font-family:'Segoe UI','Malgun Gothic',sans-serif}
+body:not(.stage-mode) #app{height:100dvh}
+.studio-skip{position:fixed;left:12px;top:-80px;z-index:100;background:#f4c99e;color:#211c17;padding:12px;border-radius:4px;text-decoration:none}
+.studio-skip:focus{top:8px}
+body:not(.stage-mode) header{padding:12px 16px;min-height:76px;background:#282b30;border-bottom:1px solid #111317;gap:24px}
+header h1{font-size:17px;line-height:1.3;gap:8px;letter-spacing:-.025em}
+.brand-mark{width:28px;height:28px;border-color:#7b624c;background:#463a30;color:var(--ui-accent);border-radius:5px}
+.studio-edition{font-size:10px;color:#c0c5cd;border:0;border-left:1px solid #606670;border-radius:0;padding:0 0 0 10px;letter-spacing:0;font-weight:400}
+header small{font-size:11px;color:var(--ui-muted);margin-top:5px}
+.search-box{flex:1 1 240px;max-width:420px}
+.search-box label{font-size:11px;color:var(--ui-muted);margin-bottom:5px}
+.search-box input{height:36px;font-size:13px;padding:8px 12px;border:1px solid var(--ui-border);background:#1d2024;border-radius:5px}
+header>.row{gap:8px}
+body:not(.stage-mode) button{font-size:12px;line-height:1.4;font-weight:500;border-radius:var(--ui-radius);border:1px solid var(--ui-border);background:var(--ui-control);color:var(--ui-text);padding:8px 12px;box-shadow:none;transition:background-color .12s,border-color .12s,transform .12s}
+body:not(.stage-mode) button:hover:not(:disabled){background:#414750;border-color:#697483;box-shadow:none}
+body:not(.stage-mode) button:active:not(:disabled){transform:translateY(1px)}
+body:not(.stage-mode) button:disabled{opacity:.4;cursor:default}
+body:not(.stage-mode) button.danger{background:#3e2b31;border-color:#80535f;color:#f5c2ca}
+body:not(.stage-mode) #openStage{background:var(--ui-accent);border-color:var(--ui-accent);color:#241b13;font-weight:650;padding-inline:16px}
+body:not(.stage-mode) #send{background:#634931;border-color:#a77b51;color:#ffe3c6}
+body:not(.stage-mode) #black.black-active{background:#5b4827;border-color:#a98a52;color:#ffe0a5}
+.header-live-state{font-size:11px;padding:8px 10px;background:#202328;border-color:var(--ui-border);color:var(--ui-muted)}
+body:not(.stage-mode) input,body:not(.stage-mode) select,body:not(.stage-mode) textarea{font:inherit;font-size:12px;background:#1f2227;border:1px solid var(--ui-border);color:var(--ui-text);border-radius:5px}
+body:not(.stage-mode) :is(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+main{border-top:0!important}
+#libraryArea,#playlistArea{padding:12px;background:var(--ui-panel)}
+.panel-heading{font-size:12px;line-height:1.4;letter-spacing:0;text-transform:none;padding:0 0 12px;margin-bottom:12px;border-color:#3b4048}
+.heading-en{font-size:9px;letter-spacing:.04em;color:#a0a8b5}
+body:not(.stage-mode) .folder-actions{gap:4px;margin:8px 0 12px}
+body:not(.stage-mode) .folder-actions button{font-size:11px;padding:6px 8px}
+body:not(.stage-mode) .folder-row{font-size:12px;border-color:transparent;background:transparent;padding:8px;border-radius:4px;box-shadow:none;margin:2px 0}
+body:not(.stage-mode) .folder-row.active{background:#433a30;border-color:#8b6b4c;color:#ffd6ac;box-shadow:inset 2px 0 var(--ui-accent)}
+.folder-row small{font-size:11px;color:var(--ui-muted)}
+.library-label{font-size:11px;color:var(--ui-muted);margin:16px 0 8px}
+body:not(.stage-mode) .song{font-size:12px;text-align:left;background:transparent;border-color:transparent;padding:10px 8px;margin-bottom:2px;border-radius:4px;line-height:1.5}
+body:not(.stage-mode) .song.selected{background:#42382e;border-color:#9c754d;color:#ffe1bf;box-shadow:inset 2px 0 var(--ui-accent)}
+body:not(.stage-mode) .playlist-song{background:transparent;border-color:transparent;box-shadow:none;font-size:12px;padding:8px 4px;line-height:1.5}
+body:not(.stage-mode) .playlist-song.active{color:#ffdbb4;background:#40372e}
+body:not(.stage-mode) .entry-tools button{padding:4px 6px;font-size:11px}
+.playlist-entry{border-color:#3a4048;gap:4px;padding:4px 0}
+body:not(.stage-mode) .playlist-add{width:100%;margin-top:12px;padding:9px;background:#39332d;border-style:dashed;color:#f1c99f;font-size:12px}
+#slidesWorkspace{padding:0 16px 16px;background:var(--ui-canvas);scroll-padding-top:128px}
+.slide-heading-row{margin:0 -16px;padding:12px 16px;min-height:48px;top:0;background:#24272c;border-color:#40454e;gap:12px}
+#slideHeading{font-size:13px;line-height:1.4;font-weight:600;letter-spacing:0}
+.workspace-icon{font-size:18px;color:#acb5c2}
+.thumb-size{font-size:11px;color:var(--ui-muted);gap:8px}
+.thumb-size input{width:80px}
+body:not(.stage-mode) .bulk-tools{margin:0 -16px 12px;padding:8px 16px;top:48px;gap:6px;background:#24272c;border-bottom:1px solid #40454e;box-shadow:none}
+body:not(.stage-mode) .bulk-tools button{font-size:11px;padding:7px 9px}
+#selectionCount{font-size:11px;color:#d5beaa;padding:0 4px}
+.toolbar-divider{height:24px;background:#555d69;margin:0 4px}
+.studio-help{margin:8px 0 12px;color:var(--ui-muted);font-size:11px}
+.studio-help summary{cursor:pointer;width:fit-content;padding:3px 0}
+.studio-help .note{margin:8px 0;line-height:1.6}
+#slideList{gap:12px;padding:4px 0 16px}
+.slide-card{border:2px solid #4a515c;border-radius:5px;background:#2c3036;box-shadow:none}
+.slide-card.selected{border-color:var(--ui-accent);box-shadow:0 0 0 1px #edb47c22}
+.slide-card.multi-selected{border-color:#9eaab9}
+.slide-card.selected.multi-selected{border-color:var(--ui-accent)}
+.slide-card.onair{border-color:#82c99c;box-shadow:none}
+.slide-card.selected.onair{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px #82c99c}
+.slide-meta{height:34px;padding:5px 6px;background:#2a2e34;gap:6px}
+.slide-check{width:14px!important;height:14px;accent-color:var(--ui-accent)}
+.drag-grip{font-size:18px;color:#b0b8c5}
+body:not(.stage-mode) .slide-tag{font-size:11px;height:25px;padding:2px 6px;font-weight:600;min-width:0}
+body:not(.stage-mode) button.slide-thumbnail{padding:10%;border:0;border-radius:0;aspect-ratio:16/9;box-shadow:none}
+body:not(.stage-mode) button.slide-thumbnail:active{transform:none}
+.slide-caption{font-size:11px;line-height:1.25;padding:6px 8px;background:#31363e;color:#c0c7d2}
+.slide-card.selected .slide-caption{background:#63482f}
+.slide-card.onair .slide-caption{background:#2c4937}
+.onair-badge{font-size:10px;bottom:34px;padding:3px 6px;color:#b2f0c6;background:#193d2deb;border-color:#6bb48b}
+#liveArea,#editArea{padding:12px;background:var(--ui-panel)}
+#editArea{background:#282b30}
+.position-setting{padding:8px;margin-bottom:8px;background:#202328;border-color:var(--ui-border);border-radius:5px}
+.position-setting label{font-size:12px;color:var(--ui-muted)}
+.position-setting select{font-size:12px;padding:6px}
+#previewFit{border:1px solid #434c59;background:#121519;border-radius:4px}
+#previewGeometryNote{font-size:10px;line-height:1.5;color:var(--ui-muted);margin:8px 0}
+#liveArea .status{font-size:12px;line-height:1.5;border-color:#444b56;padding:8px 0;margin:4px 0}
+.status.on-air{color:var(--ui-live)}
+#liveArea .toolbar{gap:8px}
+body:not(.stage-mode) #black,body:not(.stage-mode) #clear{font-size:12px;padding:8px 12px}
+.editor-panel-title{font-size:12px!important;padding-bottom:12px;border-color:#454c58;margin-bottom:12px!important}
+.editor-panel-title>span{font-size:9px;color:#a2adbd}
+#editor label{font-size:12px;color:var(--ui-muted);margin:12px 0 6px}
+#editor input{font-size:13px;padding:10px}
+.edit-mode-tabs{padding:4px;background:#202328;border-color:var(--ui-border);gap:4px}
+body:not(.stage-mode) .edit-mode-tabs button{font-size:12px;padding:7px;background:transparent;border-color:transparent}
+body:not(.stage-mode) .edit-mode-tabs button.active{background:#5d452e;border-color:#a37b53;color:#ffe0be}
+#lyricsEditorHint{font-size:11px;line-height:1.6;color:var(--ui-muted)}
+#lyricsInput{font-size:14px!important;line-height:1.7;padding:12px}
+#editor .note,#editArea>.note{font-size:11px;line-height:1.6;color:var(--ui-muted)}
+#backgroundArea{padding:12px 16px;background:#22252a}
+.background-heading{padding-bottom:10px;border-color:#444b56}
+.background-heading h2{font-size:12px}
+.media-type-label{font-size:9px;color:#b6c0cc}
+#backgroundSongLabel{font-size:11px;color:#d0b89f}
+#backgroundArea>.note{font-size:11px;color:var(--ui-muted)}
+#backgroundGallery{gap:12px}
+body:not(.stage-mode) button.background-tile{padding:0;border:2px solid #4a515c;border-radius:5px;background:#2d3239;box-shadow:none;transition:border-color .14s,transform .14s}
+body:not(.stage-mode) button.background-tile:hover:not(:disabled){transform:translateY(-2px);border-color:#a0acbd}
+body:not(.stage-mode) button.background-tile.active{border-color:var(--ui-accent);box-shadow:none}
+.background-name{font-size:11px;line-height:1.4;padding:8px;color:#e0e5ed}
+.background-swatch:before{animation:none}
+.studio-statusbar{height:28px;min-height:28px;font-size:11px;background:#23262b;border-color:#434b57;color:#bec7d4;padding-inline:12px}
+kbd{font-size:10px;background:#353c47;border-color:#626d7d;color:#edf1f7}
+#studioOutputStatus{color:#addbbd}
+.horizontal-divider,#libraryPlaylistSplitter{background:#15171b;border-color:#424955}
+.horizontal-divider>span,#libraryPlaylistSplitter span{height:3px;background:#8590a0}
+body:not(.stage-mode) .splitter{background:#15171b;border:0;border-radius:0;box-shadow:none;padding:0}
+body:not(.stage-mode) .splitter:hover:not(:disabled){background:#64503b}
+*{scrollbar-color:#667283 #1e2228;scrollbar-width:thin}
+::-webkit-scrollbar-thumb{background:#667283;border-color:#1e2228}
+@media(max-width:1100px){header small{display:none}.studio-edition{display:none}.heading-en{display:none}.search-box{max-width:300px}body:not(.stage-mode) header{gap:12px}}
+@media(max-width:900px){.slide-heading-row{position:relative;min-height:48px}.bulk-tools{top:0!important}#slidesWorkspace{scroll-padding-top:100px}.header-live-state{display:none}}
+@media(max-width:600px){body:not(.stage-mode) header{padding:12px;gap:12px}header>div:first-child{width:100%}.search-box{max-width:none;flex-basis:100%}header>.row{width:100%;flex-wrap:wrap}header>.row button{flex:1;min-height:44px}body:not(.stage-mode) .folder-actions button{min-height:40px;font-size:12px}body:not(.stage-mode) .bulk-tools button{min-height:40px;font-size:12px}body:not(.stage-mode) .folder-row,body:not(.stage-mode) .song{min-height:44px;font-size:13px}.statusbar-shortcuts{display:none}#studioOutputStatus{max-width:50%}.slide-meta{height:40px}.slide-check{width:20px!important;height:20px}body:not(.stage-mode) .slide-tag{height:30px;font-size:12px}.thumb-size input{height:32px}}
+@media(prefers-reduced-motion:reduce){body:not(.stage-mode) button{transition:none!important}body:not(.stage-mode) button:hover{transform:none}}
+
+.slide-number{flex:none;font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:#c8d0dc;min-width:2ch;text-align:center}
+.slide-card.selected .slide-number{color:#ffdbb3;font-weight:700}
+.slide-card.onair .slide-number{color:#aff0c2}
+.slide-meta{gap:6px}
+.onair-badge{bottom:6px}
+@media(max-width:600px){.slide-number{font-size:12px}}
+</style></head><body><a class="studio-skip" href="#slidesWorkspace">가사 작업 영역으로 이동</a><div id="app"></div><script>
+const portableSnapshot=(()=>{try{return JSON.parse(document.getElementById('portableSnapshot')?.textContent||'null')}catch(e){return null}})();
+const STORAGE_TIME_KEY='worship_clean_saved_at_v1',LIVE_STATE_KEY='worship_clean_live_state_v1';
+const storageFallback=new Map();
+function storageRead(key){try{return window.localStorage.getItem(key)??storageFallback.get(key)??null}catch(e){return storageFallback.get(key)??null}}
+function storageWrite(key,value){storageFallback.set(key,String(value));window.localStorage.setItem(key,String(value))}
+function seedPortableStorage(){
+if(!portableSnapshot?.values)return;
+const values=portableSnapshot.values,currentTime=Number(storageRead(STORAGE_TIME_KEY))||0,savedAt=Number(portableSnapshot.savedAt)||0,missing=storageRead('worship_clean_console_songs_v1')===null;
+if(!missing&&savedAt<=currentTime)return;
+for(const [key,value] of Object.entries(values)){if(typeof value!=='string'||!key.startsWith('worship_clean_')||key.startsWith('worship_clean_portable_'))continue;
+let restored=value;
+if(missing&&!savedAt&&portableSnapshot.id){const legacy=storageRead('worship_clean_portable_'+portableSnapshot.id+'_'+key);if(legacy!==null)restored=legacy}
+try{storageWrite(key,restored)}catch(e){storageFallback.set(key,restored)}
+}
+try{storageWrite(STORAGE_TIME_KEY,String(savedAt||Date.now()))}catch(e){}
+}
+seedPortableStorage();
+const appStorage={getItem:storageRead,setItem(key,value){storageWrite(key,value);storageWrite(STORAGE_TIME_KEY,String(Math.max(Date.now(),(Number(storageRead(STORAGE_TIME_KEY))||0)+1)))}};
+function loadLiveState(){try{const packet=JSON.parse(storageRead(LIVE_STATE_KEY));return validLiveState(packet?.live)?packet.live:null}catch(e){return null}}
+function validLiveState(state){return !!state&&typeof state.text==='string'&&typeof state.black==='boolean'&&typeof state.title==='string'&&typeof state.theme==='string'}
+const KEY='worship_clean_console_songs_v1',CHANNEL='worship_clean_console_channel_v1';const params=new URLSearchParams(location.search),isStage=params.has('stage');let bc=null;try{bc=new BroadcastChannel(CHANNEL)}catch(e){};
+const THEMES={blue:'푸른빛 · 보라 입자',gold:'황금빛 · 따뜻한 입자',emerald:'에메랄드 · 청록 입자',rose:'노을빛 · 분홍 입자',night:'밤하늘 · 별빛',minimal:'심플 · 은은한 빛',aurora:'오로라 · 흐르는 빛의 장막',ocean:'바다 · 잔잔한 물결',rays:'새벽 · 하늘빛 광선',galaxy:'은하 · 회전하는 별빛',fireflies:'숲 · 날아다니는 반딧불',petals:'봄 · 흩날리는 꽃잎',clouds:'하늘 · 천천히 흐르는 구름',rings:'물빛 · 퍼지는 잔물결',ref_blue:'입자 · 푸른빛과 보라',ref_gold:'입자 · 따뜻한 황금빛',ref_teal:'입자 · 에메랄드 청록',ref_rose:'입자 · 분홍빛 물결',ref_stars:'입자 · 깊은 밤 별빛',ref_soft:'입자 · 은은한 회색 빛',network:'연결선 · 푸른빛 별자리',color_glow:'색빛 · 부드러운 오로라',neon_wave:'네온 · 푸른빛 물결',gold_cross:'십자가 · 황금빛 별무리',silk_waves:'물결 · 겹쳐 흐르는 푸른 비단',amber_rays:'광선 · 황금빛 은혜',sakura_drift:'벚꽃 · 바람에 흩날리는 꽃잎',church_dawn:'교회 · 새벽 언덕의 십자가',church_glass:'교회 · 스테인드글라스 빛',church_candle:'교회 · 평안의 촛불',church_word:'교회 · 말씀 위에 내리는 빛'};const defaultSongs=[];
+function load(){
+const seedKey=KEY+'_attached_20261122_v1';
+try{
+const stored=JSON.parse(appStorage.getItem(KEY));
+let list=Array.isArray(stored)?stored:defaultSongs.map(s=>({...s,slides:[...s.slides]}));
+if(!appStorage.getItem(seedKey)){
+const ids=new Set(list.map(s=>s.id));
+list=list.concat(defaultSongs.filter(s=>!ids.has(s.id)));
+appStorage.setItem(KEY,JSON.stringify(list));
+appStorage.setItem(seedKey,'1');
+}
+return list;
+}catch(e){return defaultSongs.map(s=>({...s,slides:[...s.slides]}))}
+}function savedPosition(){try{const value=appStorage.getItem('worship_clean_lyrics_position_v1');return ['top','middle','bottom'].includes(value)?value:'middle'}catch(e){return 'middle'}}
+let lyricsPosition=savedPosition();
+let songs=load(),selected=songs[0]?.id||null,chosen=0,live=loadLiveState()||{text:'',black:false,title:'',theme:'blue',position:lyricsPosition},stageWindow=null;const $=id=>document.getElementById(id);function save(){try{appStorage.setItem(KEY,JSON.stringify(songs))}catch(e){alert('브라우저 저장에 실패했습니다. HTML 저장으로 백업하세요.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function song(){return songs.find(s=>s.id===selected)}let liveSendSequence=0;
+function send(){const packet={kind:'live',live,sentAt:Date.now(),sequence:++liveSendSequence};try{bc?.postMessage(packet)}catch(e){}try{stageWindow?.postMessage(packet,'*')}catch(e){}try{storageWrite(LIVE_STATE_KEY,JSON.stringify(packet))}catch(e){}}
+function publish(text,title,theme='blue',source={}){live={text,black:live.black,title,theme,position:lyricsPosition,...source};send();drawLive()}function black(){live.black=!live.black;send();drawLive()}
+let outputGeometry={width:1920,height:1080,connected:false};
+function receiveGeometry(data){if(data?.kind!=='stage-size')return;const w=Number(data.width),h=Number(data.height);if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w>32768||h>32768)return;outputGeometry={width:w,height:h,connected:true};updatePreviewGeometry()}
+function reportStageGeometry(){const message={kind:'stage-size',width:window.innerWidth,height:window.innerHeight};bc?.postMessage(message);try{window.opener?.postMessage(message,'*')}catch(e){}}
+function previewFitGeometry(availableWidth,availableHeight,outputWidth,outputHeight){
+const scale=Math.max(0,Math.min(Math.max(0,availableWidth-2)/outputWidth,Math.max(0,availableHeight-2)/outputHeight));
+return {scale,width:outputWidth*scale+2,height:outputHeight*scale+2};
+}
+function updatePreviewGeometry(){
+const frame=$('previewFrame'),viewport=$('previewViewport'),fit=$('previewFit');if(!frame||!viewport||!fit)return;
+const {width,height,connected}=outputGeometry;
+const geometry=previewFitGeometry(fit.clientWidth,fit.clientHeight,width,height);
+Object.assign(frame.style,{aspectRatio:width+'/'+height,width:geometry.width+'px',height:geometry.height+'px'});
+Object.assign(viewport.style,{width:width+'px',height:height+'px',transform:'scale('+geometry.scale+')'});
+const text=$('previewText');text.style.fontSize=Math.max(28,Math.min(width*.044,85))+'px';text.style.padding=(height*.05)+'px '+(width*.05)+'px';
+$('previewGeometryNote').textContent=(connected?'송출 창 기준 ':'송출 창을 열기 전 기본 기준 ')+width+' × '+height+' · 실제 가사 배치를 축소 표시';
+}
+function initPreviewGeometry(){const observer=new ResizeObserver(updatePreviewGeometry);observer.observe($('previewFit'));updatePreviewGeometry()}
+function initStage(){
+document.body.className='stage-mode';$('app').innerHTML='<div class="stage" id="stage"><canvas id="particles"></canvas><div class="lyrics" id="stageLyrics"></div><div class="hint">송출 화면 · F11 전체 화면</div></div>';
+const render=()=>{$('stageLyrics').textContent=live.text;$('stage').dataset.position=live.position||'middle';$('stage').classList.toggle('black',live.black);$('stage').classList.toggle('full',!!document.fullscreenElement);reportStageGeometry()};
+const receive=packet=>{if(packet?.kind==='live'&&validLiveState(packet.live)){live=packet.live;render()}};
+if(bc)bc.onmessage=e=>receive(e.data);
+window.addEventListener('message',e=>receive(e.data));
+window.addEventListener('storage',e=>{if(e.key!==LIVE_STATE_KEY||!e.newValue)return;try{receive(JSON.parse(e.newValue))}catch(err){}});
+document.addEventListener('fullscreenchange',render);window.addEventListener('resize',reportStageGeometry);
+const stored=loadLiveState();if(stored)live=stored;render();
+const hello=()=>{try{bc?.postMessage({kind:'hello'})}catch(e){}try{window.opener?.postMessage({kind:'hello'},'*')}catch(e){}};
+hello();setTimeout(hello,400);particles($('particles'),()=>live.theme||'blue');
+}
+const ORGANIZATION_KEY='worship_clean_organization_v1';
+function uid(prefix){return prefix+'_'+Date.now()+'_'+Math.random().toString(36).slice(2)}
+function cleanOrganization(value,validSongs=songs){
+const data=value&&typeof value==='object'?value:{},ids=new Set(validSongs.map(s=>s.id));
+const folders=Array.isArray(data.libraryFolders)?data.libraryFolders.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string').map(f=>({id:f.id,name:f.name})):[];
+const playlists=Array.isArray(data.playlists)?data.playlists.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({id:p.id,name:p.name,entries:(Array.isArray(p.entries)?p.entries:[]).filter(e=>e&&ids.has(e.songId)).map(e=>({id:uid('entry'),songId:e.songId}))})):[];
+return {libraryFolders:folders,playlists};
+}
+function loadOrganization(){try{return cleanOrganization(JSON.parse(appStorage.getItem(ORGANIZATION_KEY)))}catch(e){return {libraryFolders:[],playlists:[]}}}
+let organization=loadOrganization(),activeLibrary='all',activePlaylist=organization.playlists[0]?.id||null;
+function saveOrganization(){try{appStorage.setItem(ORGANIZATION_KEY,JSON.stringify(organization))}catch(e){alert('폴더 저장에 실패했습니다. HTML 저장을 해 주세요.')}}
+function currentPlaylist(){return organization.playlists.find(p=>p.id===activePlaylist)}
+function addPlaylistSong(playlistId,songId){const p=organization.playlists.find(p=>p.id===playlistId);if(!p||!songs.some(s=>s.id===songId))return;p.entries.push({id:uid('entry'),songId});activePlaylist=p.id;saveOrganization();renderSongList()}
+function moveLibrarySong(songId,folderId){const s=songs.find(s=>s.id===songId);if(!s||folderId&&!organization.libraryFolders.some(f=>f.id===folderId))return;s.folderId=folderId||'';save();renderSongList()}
+function movePlaylistEntry(index,delta){const p=currentPlaylist(),to=index+delta;if(!p||to<0||to>=p.entries.length)return;[p.entries[index],p.entries[to]]=[p.entries[to],p.entries[index]];saveOrganization();renderSongList()}
+function initOrganizer(){
+$('newLibraryFolder').onclick=()=>{const name=prompt('라이브러리 폴더 이름');if(!name?.trim())return;const f={id:uid('folder'),name:name.trim()};organization.libraryFolders.push(f);activeLibrary=f.id;saveOrganization();renderSongList()};
+$('renameLibraryFolder').onclick=()=>{const f=organization.libraryFolders.find(f=>f.id===activeLibrary);if(!f)return;const name=prompt('폴더 이름 변경',f.name);if(name?.trim()){f.name=name.trim();saveOrganization();renderSongList()}};
+$('deleteLibraryFolder').onclick=()=>{const f=organization.libraryFolders.find(f=>f.id===activeLibrary);if(!f||!confirm('폴더를 삭제할까요? 찬양 원본은 미분류로 이동합니다.'))return;songs.forEach(s=>{if(s.folderId===f.id)s.folderId=''});organization.libraryFolders=organization.libraryFolders.filter(v=>v.id!==f.id);activeLibrary='unfiled';save();saveOrganization();renderSongList()};
+$('moveSongFolder').onclick=()=>moveLibrarySong(selected,$('moveFolder').value);
+$('newPlaylist').onclick=()=>{const name=prompt('재생 목록 폴더 이름 (예: 주일 2부 예배)');if(!name?.trim())return;const p={id:uid('playlist'),name:name.trim(),entries:[]};organization.playlists.push(p);activePlaylist=p.id;saveOrganization();renderSongList()};
+$('renamePlaylist').onclick=()=>{const p=currentPlaylist();if(!p)return;const name=prompt('재생 목록 이름 변경',p.name);if(name?.trim()){p.name=name.trim();saveOrganization();renderSongList()}};
+$('deletePlaylist').onclick=()=>{const p=currentPlaylist();if(!p||!confirm('재생 목록 폴더를 삭제할까요? 라이브러리 원본은 유지됩니다.'))return;organization.playlists=organization.playlists.filter(v=>v.id!==p.id);activePlaylist=organization.playlists[0]?.id||null;saveOrganization();renderSongList()};
+$('addToPlaylist').onclick=()=>addPlaylistSong(activePlaylist,selected);
+}
+function renderOrganizer(){
+if(!$('libraryFolders'))return;
+const folders=[{id:'all',name:'전체 찬양'},{id:'unfiled',name:'미분류'},...organization.libraryFolders];
+function inFolder(s,id){return id==='all'||(id==='unfiled'?!organization.libraryFolders.some(f=>f.id===s.folderId):s.folderId===id)}
+$('libraryFolders').innerHTML=folders.map(f=>`<button class="folder-row ${activeLibrary===f.id?'active':''}" data-folder="${esc(f.id)}"><span>▸ ▣ ${esc(f.name)}</span><small>${songs.filter(s=>inFolder(s,f.id)).length}</small></button>`).join('');
+$('libraryFolders').querySelectorAll('button').forEach(b=>{b.onclick=()=>{activeLibrary=b.dataset.folder;renderSongList()};if(b.dataset.folder!=='all')attachSongDrop(b,id=>moveLibrarySong(id,b.dataset.folder==='unfiled'?'':b.dataset.folder))});
+$('moveFolder').innerHTML='<option value="">미분류</option>'+organization.libraryFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');$('moveFolder').value=song()?.folderId||'';
+$('renameLibraryFolder').disabled=$('deleteLibraryFolder').disabled=!organization.libraryFolders.some(f=>f.id===activeLibrary);
+$('moveSongFolder').disabled=!song();
+$('playlistFolders').innerHTML=organization.playlists.map(p=>`<button class="folder-row ${activePlaylist===p.id?'active':''}" data-playlist="${esc(p.id)}"><span>▸ ▣ ${esc(p.name)}</span><small>${p.entries.filter(e=>songs.some(s=>s.id===e.songId)).length}</small></button>`).join('')||'<p class="note">예배·공연별 폴더를 만들어 주세요.</p>';
+$('playlistFolders').querySelectorAll('button').forEach(b=>{b.onclick=()=>{activePlaylist=b.dataset.playlist;renderSongList()};attachSongDrop(b,id=>addPlaylistSong(b.dataset.playlist,id))});
+const p=currentPlaylist();$('addToPlaylist').disabled=!p||!song();$('renamePlaylist').disabled=$('deletePlaylist').disabled=!p;
+$('playlistEntries').innerHTML=(p?.entries||[]).map((e,i)=>{const s=songs.find(s=>s.id===e.songId);if(!s)return '';return `<div class="playlist-entry"><button class="playlist-song ${s.id===selected?'active':''}" data-song="${esc(s.id)}"><small>${i+1}</small> ${esc(s.title)}</button><div class="entry-tools"><button data-up="${i}" ${i===0?'disabled':''} aria-label="위로">↑</button><button data-down="${i}" ${i===p.entries.length-1?'disabled':''} aria-label="아래로">↓</button><button data-remove="${esc(e.id)}" aria-label="목록에서 빼기">×</button></div></div>`}).join('')||(p?'<p class="note">선택한 찬양 담기로 순서를 구성하세요.</p>':'');
+$('playlistEntries').querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>selectSong(b.dataset.song));
+$('playlistEntries').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>movePlaylistEntry(+b.dataset.up,-1));
+$('playlistEntries').querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>movePlaylistEntry(+b.dataset.down,1));
+$('playlistEntries').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{p.entries=p.entries.filter(e=>e.id!==b.dataset.remove);saveOrganization();renderSongList()});
+}
+function attachSongDrop(element,onDrop){element.ondragover=e=>{if(!Array.from(e.dataTransfer.types).includes('application/x-worship-song'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';element.classList.add('folder-drop')};element.ondragleave=()=>element.classList.remove('folder-drop');element.ondrop=e=>{e.preventDefault();element.classList.remove('folder-drop');const id=e.dataTransfer.getData('application/x-worship-song');if(id)onDrop(id)}}
+function backupFilename(now=new Date()){
+const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now);
+const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+return 'worship_clean_backup_'+values.year+values.month+values.day+'_'+values.hour+values.minute+values.second+'.json';
+}
+const PORTABLE_KEYS=['worship_clean_console_songs_v1','worship_clean_console_songs_v1_attached_20261122_v1','worship_clean_organization_v1','worship_clean_lyrics_position_v1','worship_clean_thumb_size_v1','worship_clean_console_studio_widths_v1','worship_clean_library_playlist_split_v1','worship_clean_live_editor_ratio_v1','worship_clean_background_dock_ratio_v1'];
+function portableFilename(now=new Date()){return backupFilename(now).replace('worship_clean_backup_','worship_clean_console_studio_').replace(/_(\d{8})_(\d{6})\.json$/,'_$1$2.html')}
+function makePortableSnapshot(){
+const values={};for(const key of PORTABLE_KEYS){try{const value=appStorage.getItem(key);if(value!==null)values[key]=value}catch(e){}}
+values[KEY]=JSON.stringify(songs);values[KEY+'_attached_20261122_v1']='1';values[ORGANIZATION_KEY]=JSON.stringify(organization);values.worship_clean_lyrics_position_v1=lyricsPosition;
+return {version:2,id:'studio_v1',savedAt:Math.max(Date.now(),Number(storageRead(STORAGE_TIME_KEY))||0),values,selection:{songId:selected,slide:chosen,library:activeLibrary,playlist:activePlaylist}};
+}
+function downloadPortableHTML(){
+commitEditorText();const current=song();if(current&&$('title')){const title=$('title').value.trim();if(!title){alert('제목을 입력해 주세요.');return}current.title=title;current.theme=$('themeSelect').value;save()}saveOrganization();
+const snapshot=makePortableSnapshot(),root=document.documentElement.cloneNode(true);
+root.querySelector('#app').innerHTML='';root.querySelector('body').className='';
+let embedded=root.querySelector('#portableSnapshot');if(!embedded){embedded=document.createElement('script');embedded.id='portableSnapshot';embedded.type='application/json';root.querySelector('head').appendChild(embedded)}
+embedded.textContent=JSON.stringify(snapshot).replace(/</g,'\u003c');
+const source='<!doctype html>\n'+root.outerHTML;
+const blob=new Blob([source],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=portableFilename();anchor.click();setTimeout(()=>URL.revokeObjectURL(url),10000);renderAll();
+}
+function restorePortableSelection(){const state=portableSnapshot?.selection;if(!state)return;if(songs.some(s=>s.id===state.songId)){selected=state.songId;chosen=Math.max(0,Math.min(Number.isInteger(state.slide)?state.slide:0,(song()?.slides.length||1)-1))}activeLibrary=['all','unfiled',...organization.libraryFolders.map(f=>f.id)].includes(state.library)?state.library:'all';activePlaylist=organization.playlists.some(p=>p.id===state.playlist)?state.playlist:organization.playlists[0]?.id||null}
+function initConsole(){restorePortableSelection();document.body.className='';$('app').innerHTML=`<header><div><h1><span class="brand-mark">▶</span> 찬양 스튜디오 <span class="studio-edition">예배 송출</span></h1><small>예배 송출 콘솔 <span class="header-separator">/</span> 가사 클릭으로 바로 송출</small></div><div class="search-box"><label for="songSearch">제목·가사 검색</label><input type="search" id="songSearch" placeholder="찬양 제목 또는 가사 검색" autocomplete="off"></div><div class="row"><span id="headerLiveState" class="header-live-state">● 대기</span><button id="openStage">송출 화면 열기</button><button id="saveHTML">HTML 저장</button></div></header><main id="consoleLayout"><section id="songsPanel"><div id="libraryArea"><h2 class="panel-heading">라이브러리 <span class="heading-en">LIBRARY</span></h2><div class="folder-actions"><button id="newLibraryFolder">+ 폴더</button><button id="renameLibraryFolder">이름 변경</button><button id="deleteLibraryFolder">폴더 삭제</button><button id="add">+ 찬양 추가</button><button id="remove" class="danger">선택 곡 삭제</button></div><div id="libraryFolders"></div><div class="library-label">♫ 원본 찬양</div><div id="songList"></div><div class="folder-move" hidden><select id="moveFolder" aria-label="원본 찬양 이동할 폴더"></select><button id="moveSongFolder">선택 곡 이동</button></div><p class="note">곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.</p></div><div id="libraryPlaylistSplitter" role="separator" tabindex="0" aria-label="라이브러리와 재생 목록 높이 조절" aria-orientation="horizontal" aria-valuemin="10" aria-valuemax="90" title="위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화"><span></span></div><div class="playlist-area" id="playlistArea"><h2 class="panel-heading">재생 목록 <span class="heading-en">PLAYLISTS</span></h2><div class="folder-actions"><button id="newPlaylist">+ 폴더</button><button id="renamePlaylist">이름 변경</button><button id="deletePlaylist">폴더 삭제</button></div><div id="playlistFolders"></div><button id="addToPlaylist" class="playlist-add">+ 선택한 찬양 담기</button><p class="note">라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.</p><div id="playlistEntries"></div></div></section><button class="splitter" id="splitOne" role="separator" aria-orientation="vertical" aria-label="찬양 목록 너비 조절"></button><section id="slidesPanel"><div id="slidesWorkspace" tabindex="-1"><div class="slide-heading-row"><span class="workspace-icon" aria-hidden="true">▦</span><h2 id="slideHeading">가사 슬라이드</h2><label class="thumb-size">카드 크기 <input id="thumbSize" type="range" min="150" max="320" step="10" value="210" aria-label="가사 카드 크기"></label></div><div class="toolbar bulk-tools" role="toolbar" aria-label="가사 선택 및 송출 도구"><button id="copySlides">선택 복사</button><button id="pasteSlides">붙여넣기</button><button id="deleteSlides" class="danger">선택 삭제</button><button id="selectAllSlides">전체 선택</button><span id="selectionCount" role="status"></span><span class="toolbar-divider" aria-hidden="true"></span><button id="prev">◀ 이전</button><button id="next">다음 ▶</button><button id="send">선택 가사 송출</button><button id="insertBlank">+ 간주 빈 슬라이드</button></div><details class="studio-help"><summary>가사 조작 안내</summary><p class="note">가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.</p></details><div id="slideList"></div></div><div class="horizontal-divider" id="backgroundDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="가사와 배경 목록 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="backgroundArea"><div class="background-heading"><h2>배경 라이브러리 <span class="media-type-label">MOTION</span></h2><span id="backgroundSongLabel"></span></div><select id="themeSelect" aria-label="찬양 배경 선택" hidden></select><p class="note">배경을 클릭하면 선택한 곡에 저장됩니다.</p><div id="backgroundGallery"></div></div></section><button class="splitter" id="splitTwo" role="separator" aria-orientation="vertical" aria-label="가사 영역 너비 조절"></button><section id="previewPanel"><div id="liveArea"><h2 class="panel-heading"><span class="live-dot"></span> 현재 송출 <span class="heading-en">LIVE OUTPUT</span></h2><div class="position-setting"><label for="lyricsPosition">가사 위치</label><select id="lyricsPosition"><option value="top">위</option><option value="middle">가운데</option><option value="bottom">아래</option></select></div><div id="previewFit"><div class="preview" id="previewFrame"><canvas id="previewParticles"></canvas><div class="preview-viewport" id="previewViewport"><div class="lyrics" id="previewText"></div></div></div></div><p class="note" id="previewGeometryNote"></p><div class="status" id="status" role="status"></div><div class="toolbar"><button id="black">검정 화면 ON/OFF</button><button id="clear">가사 지우기</button></div></div><div class="horizontal-divider" id="liveEditorDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="송출 미리보기와 편집 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="editArea"><div id="editor"><h2 class="editor-panel-title">찬양 편집 <span>EDITOR</span></h2><label for="title">찬양 제목</label><input id="title" placeholder="찬양 제목"><div class="edit-mode-tabs" role="group" aria-label="가사 편집 범위"><button id="editSelected" type="button">선택 가사</button><button id="editAll" type="button">전체 가사</button></div><label for="lyricsInput" id="lyricsEditorLabel">선택 가사 편집</label><p class="note" id="lyricsEditorHint"></p><textarea id="lyricsInput" placeholder="첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행"></textarea><div class="toolbar"><button id="saveSong">변경 저장 · HTML 내려받기</button></div><p class="note">빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 편집용 구분 표시는 송출되지 않습니다.</p></div><p class="note">키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.</p><p class="note">영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.</p></div></section></main><footer class="studio-statusbar"><span id="studioLibraryStatus"></span><span class="statusbar-shortcuts">클릭 송출 <kbd>←</kbd><kbd>→</kbd> 이전·다음 <kbd>Space</kbd> 다음</span><span id="studioOutputStatus"></span></footer>`;
+$('saveHTML').onclick=downloadPortableHTML;initLyricsEditor();initOrganizer();$('lyricsPosition').value=lyricsPosition;$('lyricsPosition').addEventListener('change',()=>{lyricsPosition=$('lyricsPosition').value;live.position=lyricsPosition;try{appStorage.setItem('worship_clean_lyrics_position_v1',lyricsPosition)}catch(e){}send();drawLive()});$('songSearch').addEventListener('input',renderSongList);$('openStage').onclick=()=>{const stageUrl=new URL(location.href);stageUrl.searchParams.set('stage','1');stageWindow=window.open(stageUrl.href,'worship-stage','width=1280,height=720');if(!stageWindow)alert('팝업 차단을 해제하세요.');else setTimeout(send,600)};$('add').onclick=()=>{let s={id:'song_'+Date.now()+'_'+Math.random().toString(36).slice(2),title:'새 찬양',theme:'blue',folderId:organization.libraryFolders.some(f=>f.id===activeLibrary)?activeLibrary:'',slides:['가사를 입력하세요']};songs.push(s);selected=s.id;chosen=0;save();renderAll()};$('remove').onclick=()=>{if(!song()||!confirm('라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?'))return;organization.playlists.forEach(p=>p.entries=p.entries.filter(e=>e.songId!==selected));saveOrganization();songs=songs.filter(s=>s.id!==selected);selected=songs[0]?.id||null;chosen=0;save();renderAll()};$('saveSong').onclick=()=>{const s=song();if(!s)return;const title=$('title').value.trim();if(!title){alert('제목을 입력해 주세요.');return}commitEditorText();s.title=title;s.theme=$('themeSelect').value;save();downloadPortableHTML()};$('copySlides').onclick=copySlides;$('pasteSlides').onclick=pasteSlides;$('deleteSlides').onclick=deleteSlides;$('selectAllSlides').onclick=()=>{multiSelection=new Set(song()?.slides.map((_,i)=>i)||[]);renderSlides()};$('insertBlank').onclick=()=>{const s=song();if(!s)return;const pos=Math.min(chosen+1,s.slides.length);s.tags=s.slides.map((_,i)=>s.tags?.[i]||'');s.slides.splice(pos,0,'');s.tags.splice(pos,0,'간주');chosen=pos;save();renderAll()};$('prev').onclick=()=>moveSlide(-1);$('next').onclick=()=>moveSlide(1);$('send').onclick=publishChosen;$('black').onclick=black;$('clear').onclick=()=>publish('','',live.theme);document.addEventListener('keydown',e=>{
+if(e.defaultPrevented||e.isComposing||e.altKey)return;
+if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
+if(e.ctrlKey||e.metaKey){const key=e.key.toLowerCase();if(['c','v','a'].includes(key)){e.preventDefault();if(key==='c')copySlides();else if(key==='v')pasteSlides();else{multiSelection=new Set(song()?.slides.map((_,i)=>i)||[]);renderSlides()}}return}
+if(e.key==='Delete'){e.preventDefault();if(!e.repeat)deleteSlides();return}
+if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
+if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+e.preventDefault();moveSlide(e.key==='ArrowLeft'?-1:1);
+}else if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)moveSlide(1)}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault()}
+});bc&&(bc.onmessage=e=>{if(e.data?.kind==='hello')send();else receiveGeometry(e.data)});window.addEventListener('message',e=>{if(e.data?.kind==='hello')send();else receiveGeometry(e.data)});renderAll();initResizers();initLibraryPlaylistResizer();initDockResizers();initPreviewGeometry();initThumbnailSize();particles($('previewParticles'),()=>live.theme||'blue');}
+function followChosen(){
+const panel=$('slidesWorkspace'),item=$('slideList')?.querySelector('.selected');
+if(!panel||!item)return;
+const p=panel.getBoundingClientRect(),r=item.getBoundingClientRect(),pad=12;
+if(r.top<p.top+pad)panel.scrollTop+=r.top-p.top-pad;
+else if(r.bottom>p.bottom-pad)panel.scrollTop+=r.height>panel.clientHeight-pad*2?r.top-p.top-pad:r.bottom-p.bottom+pad;
+}
+function initLibraryPlaylistResizer(){
+const panel=$('songsPanel'),handle=$('libraryPlaylistSplitter'),key='worship_clean_library_playlist_split_v1';
+let share=60;try{const saved=Number(appStorage.getItem(key));if(Number.isFinite(saved)&&saved>=10&&saved<=90)share=saved}catch(e){}
+function apply(){panel.style.gridTemplateRows='minmax(100px,'+share+'fr) 12px minmax(100px,'+(100-share)+'fr)';handle.setAttribute('aria-valuenow',String(Math.round(share)));handle.setAttribute('aria-valuetext','라이브러리 '+Math.round(share)+'%, 재생 목록 '+Math.round(100-share)+'%')}
+function persist(){try{appStorage.setItem(key,String(share))}catch(e){}}
+handle.addEventListener('pointerdown',e=>{
+if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);
+const bounds=panel.getBoundingClientRect(),available=Math.max(1,panel.clientHeight-12),minimum=Math.min(140,available*.25);
+document.body.classList.add('resizing-rows');
+const move=ev=>{const pixels=Math.max(minimum,Math.min(available-minimum,ev.clientY-bounds.top-6));share=Math.max(10,Math.min(90,pixels/available*100));apply()};
+const end=()=>{document.body.classList.remove('resizing-rows');handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);handle.removeEventListener('lostpointercapture',end);persist()};
+handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('lostpointercapture',end);
+});
+handle.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();share=e.key==='Home'?10:e.key==='End'?90:Math.max(10,Math.min(90,share+(e.key==='ArrowUp'?-3:3)));apply();persist()});
+handle.addEventListener('dblclick',()=>{share=60;apply();persist()});apply();
+}
+function initDockResizers(){
+function bind(panelId,handleId,key,initial){
+const panel=$(panelId),handle=$(handleId);let ratio=initial;
+try{const value=Number(appStorage.getItem(key));if(value>=15&&value<=85)ratio=value}catch(e){}
+const apply=()=>{panel.style.gridTemplateRows='minmax(100px,'+ratio+'fr) 12px minmax(100px,'+(100-ratio)+'fr)';handle.setAttribute('aria-valuenow',String(Math.round(ratio)));handle.setAttribute('aria-valuemin','15');handle.setAttribute('aria-valuemax','85')};
+const persist=()=>{try{appStorage.setItem(key,String(ratio))}catch(e){}};
+handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);const bounds=panel.getBoundingClientRect(),height=Math.max(1,panel.clientHeight-12);document.body.classList.add('resizing-rows');
+const move=ev=>{ratio=Math.max(15,Math.min(85,(ev.clientY-bounds.top-6)/height*100));apply()};
+const end=()=>{document.body.classList.remove('resizing-rows');for(const type of ['pointerup','pointercancel','lostpointercapture'])handle.removeEventListener(type,end);handle.removeEventListener('pointermove',move);persist()};
+handle.addEventListener('pointermove',move);for(const type of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(type,end)});
+handle.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();ratio=e.key==='Home'?15:e.key==='End'?85:Math.max(15,Math.min(85,ratio+(e.key==='ArrowUp'?-3:3)));apply();persist()});
+handle.addEventListener('dblclick',()=>{ratio=initial;apply();persist()});apply();
+}
+bind('previewPanel','liveEditorDivider','worship_clean_live_editor_ratio_v1',48);
+bind('slidesPanel','backgroundDivider','worship_clean_background_dock_ratio_v1',76);
+}
+function renderBackgroundGallery(){
+const s=song();if(!$('backgroundGallery'))return;
+$('backgroundSongLabel').textContent=s?s.title:'찬양을 선택하세요';
+$('backgroundGallery').innerHTML=Object.entries(THEMES).map(([key,label])=>`<button class="background-tile ${s?.theme===key?'active':''}" data-theme="${key}" ${s?'':'disabled'} aria-label="${esc(label)}" aria-pressed="${s?.theme===key}"><span class="background-swatch" style="background:${thumbnailBackground(key)}">${(REFERENCE_PARTICLES[key]||CHURCH_THEMES.includes(key)||key==='network'||key==='sakura_drift'||EXTRA_MOTION_THEMES.includes(key)||SOFT_SCENE_THEMES.includes(key))?'<canvas class="reference-thumb" data-reference="'+key+'"></canvas>':''}<span>▶</span></span><span class="background-name">${esc(label)}</span></button>`).join('');
+$('backgroundGallery').querySelectorAll('.reference-thumb').forEach(canvas=>{canvas.width=320;canvas.height=180;drawBackgroundThumbnail(canvas.getContext('2d'),320,180,12,canvas.dataset.reference)});$('backgroundGallery').querySelectorAll('button').forEach(button=>button.onclick=()=>{commitEditorText();const current=song();if(!current)return;current.theme=button.dataset.theme;$('themeSelect').value=current.theme;save();if(live.title===current.title){live.theme=current.theme;send();drawLive()}renderBackgroundGallery();renderSlides()});
+}
+function initResizers(){
+const layout=$('consoleLayout'),panels=[$('songsPanel'),$('slidesPanel'),$('previewPanel')],key='worship_clean_console_studio_widths_v1';
+let widths=[18,55,27];
+function apply(){layout.style.gridTemplateColumns=widths.map((v,i)=>'minmax('+[160,240,240][i]+'px,'+v+'fr)').join(' 7px ')}
+try{const saved=JSON.parse(appStorage.getItem(key));if(Array.isArray(saved)&&saved.length===3&&saved.every(v=>Number.isFinite(v)&&v>0))widths=saved}catch(e){}
+apply();
+[$('splitOne'),$('splitTwo')].forEach((handle,index)=>{
+function storeWidths(){try{appStorage.setItem(key,JSON.stringify(widths))}catch(e){}}
+handle.addEventListener('pointerdown',e=>{
+if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);
+const initial=panels.map(p=>p.getBoundingClientRect().width),start=e.clientX,total=initial[index]+initial[index+1],mins=[160,240,240];
+document.body.classList.add('resizing');
+const move=ev=>{const left=Math.max(mins[index],Math.min(total-mins[index+1],initial[index]+ev.clientX-start));widths=[...initial];widths[index]=left;widths[index+1]=total-left;apply()};
+const end=()=>{document.body.classList.remove('resizing');handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);handle.removeEventListener('lostpointercapture',end);storeWidths()};
+handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('lostpointercapture',end);
+});
+});
+}
+function publishChosen(){commitEditorText();const s=song();if(s?.slides.length)publish(s.slides[chosen],s.title,s.theme||'blue',{songId:s.id,slideIndex:chosen})}
+function moveSlide(delta){commitEditorText();const s=song();if(!s?.slides.length)return;const next=Math.max(0,Math.min(s.slides.length-1,chosen+delta));if(next===chosen)return;chosen=next;renderSlides();publishChosen()}
+function filteredSongs(){const q=($('songSearch')?.value||'').normalize('NFC').toLocaleLowerCase().trim();return songs.filter(s=>[s.title,...s.slides].join(' ').normalize('NFC').toLocaleLowerCase().includes(q)&&(activeLibrary==='all'||activeLibrary==='unfiled'&&!organization.libraryFolders.some(f=>f.id===s.folderId)||s.folderId===activeLibrary))}
+function searchSlideIndex(s,query){const q=String(query||'').normalize('NFC').toLocaleLowerCase().trim();if(!q)return 0;const index=s.slides.findIndex(text=>text.normalize('NFC').toLocaleLowerCase().includes(q));return index<0?0:index}
+function selectSong(id){commitEditorText();const s=songs.find(s=>s.id===id);if(!s)return;selected=id;chosen=searchSlideIndex(s,$('songSearch')?.value);renderAll();publishChosen()}
+function renderSongList(){
+$('songList').innerHTML=filteredSongs().map(v=>`<button class="song ${v.id===selected?'selected':''}" data-id="${esc(v.id)}" draggable="true">♫ ${esc(v.title)}</button>`).join('')||'<p class="muted">검색 결과가 없거나 등록된 찬양이 없습니다.</p>';
+$('songList').querySelectorAll('button').forEach(b=>{b.onclick=()=>selectSong(b.dataset.id);b.ondragstart=e=>{e.dataTransfer.setData('application/x-worship-song',b.dataset.id);e.dataTransfer.effectAllowed='copyMove'}});renderOrganizer();
+}
+function renderAll(){let s=song();if($('slideHeading'))$('slideHeading').textContent=s?s.title:'가사 슬라이드';multiSelection=new Set();selectionAnchor=null;selectionSong=selected;renderSongList();$('title').value=s?.title||'';$('themeSelect').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('themeSelect').value=THEMES[s?.theme]?s.theme:'blue';syncLyricsEditor();$('saveSong').disabled=!s;$('themeSelect').disabled=!s;renderSlides();renderBackgroundGallery()}
+let editMode='selected',editorSongId=null,editorSlideIndex=0,editorDirty=false;
+let editorCommitTimer=null;
+function commitEditorText(){
+clearTimeout(editorCommitTimer);editorCommitTimer=null;
+if(!editorDirty)return;const s=songs.find(s=>s.id===editorSongId);if(!s){editorDirty=false;return}
+const raw=$('lyricsInput').value.replace(/\r\n?/g,'\n');
+if(editMode==='selected'){
+if(editorSlideIndex>=0&&editorSlideIndex<s.slides.length)s.slides[editorSlideIndex]=raw.trim();
+}else{const parsed=parseSlides(raw);s.slides=parsed.slides;s.tags=parsed.tags;if(s.id===selected)chosen=Math.max(0,Math.min(chosen,s.slides.length-1))}
+editorDirty=false;save();refreshEditedCards(s);
+}
+function refreshEditedCards(s){
+const list=$('slideList');if(!list||s.id!==selected)return;
+if(editMode==='selected'){
+const node=list.querySelector('.slide-card[data-index="'+editorSlideIndex+'"] .thumbnail-text');if(node)node.textContent=s.slides[editorSlideIndex]||'간주';updateStudioChrome();
+}else{
+const input=$('lyricsInput'),focused=document.activeElement===input,value=input.value,start=input.selectionStart,end=input.selectionEnd,direction=input.selectionDirection;
+renderSlides();if(focused){input.value=value;input.setSelectionRange(start,end,direction||'none')}
+}
+}
+function syncLyricsEditor(){
+if(!$('lyricsInput')||editorDirty)return;
+const s=song(),single=editMode==='selected';editorSongId=s?.id||null;editorSlideIndex=chosen;
+$('lyricsInput').value=s?(single?(s.slides[chosen]||''):serializeSlides(s)):'';
+$('lyricsInput').disabled=!s||(single&&!s.slides.length);
+$('lyricsEditorLabel').textContent=single?'선택 가사 편집'+(s?.slides.length?' · '+(chosen+1)+' / '+s.slides.length:''):'전체 가사 편집';
+$('lyricsEditorHint').textContent=single?'클릭한 가사 한 박스만 수정합니다. 줄바꿈은 같은 박스 안에 유지되며, 비워 두면 간주 화면이 됩니다.':'곡 전체를 수정합니다. 빈 줄로 박스를 구분하며 [간주]로 빈 화면을 넣습니다.';
+$('editSelected').classList.toggle('active',single);$('editAll').classList.toggle('active',!single);
+$('editSelected').setAttribute('aria-pressed',String(single));$('editAll').setAttribute('aria-pressed',String(!single));
+}
+function initLyricsEditor(){
+$('lyricsInput').addEventListener('input',()=>{editorDirty=true;clearTimeout(editorCommitTimer);const id=editorSongId,index=editorSlideIndex,mode=editMode;editorCommitTimer=setTimeout(()=>{if(id===editorSongId&&index===editorSlideIndex&&mode===editMode)commitEditorText()},250)});
+$('lyricsInput').addEventListener('change',()=>commitEditorText());
+function switchMode(mode){commitEditorText();editMode=mode;syncLyricsEditor();renderSlides()}
+$('editSelected').onclick=()=>switchMode('selected');$('editAll').onclick=()=>switchMode('all');
+}
+function serializeSlides(s){return s.slides.map((text,i)=>(s.tags?.[i]?'[태그: '+JSON.stringify(s.tags[i])+']\n':'')+(text||'[간주]')).join('\n\n')}
+function parseSlides(raw){
+const slides=[],tags=[];
+for(const block of raw.replace(/\r\n?/g,'\n').trim().split(/\n\s*\n+/)){
+let text=block.trim(),tag='';const match=text.match(/^\[태그: (.*)\](?:\n|$)/);
+if(match){try{tag=JSON.parse(match[1]);if(typeof tag!=='string')tag=match[1]}catch(e){tag=match[1]}text=text.slice(match[0].length)}
+slides.push(text==='[간주]'?'':text);tags.push(tag);
+}return {slides,tags};
+}
+let multiSelection=new Set(),selectionSong=null,selectionAnchor=null,slideClipboard=[];
+function selectedIndices(){const s=song();return [...multiSelection].filter(i=>i>=0&&i<(s?.slides.length||0)).sort((a,b)=>a-b)}
+function copySlides(){const s=song();if(!s)return;slideClipboard=selectedIndices().map(i=>({text:s.slides[i],label:s.tags?.[i]||''}));renderBulkTools()}
+function pasteSlides(){const s=song();if(!s||!slideClipboard.length)return;const pos=Math.min(chosen+1,s.slides.length),labels=s.slides.map((_,i)=>s.tags?.[i]||'');s.slides.splice(pos,0,...slideClipboard.map(v=>v.text));labels.splice(pos,0,...slideClipboard.map(v=>v.label));s.tags=labels;chosen=pos;multiSelection=new Set(slideClipboard.map((_,i)=>pos+i));selectionAnchor=pos;save();syncLyricsEditor();renderSlides()}
+function deleteSlides(){const s=song(),indices=selectedIndices();if(!s||!indices.length)return;if(!confirm(indices.length+'개 가사를 삭제할까요?'))return;const remove=new Set(indices),remaining=s.slides.map((_,i)=>i).filter(i=>!remove.has(i)),oldChosen=chosen;
+s.tags=remaining.map(i=>s.tags?.[i]||'');s.slides=remaining.map(i=>s.slides[i]);chosen=remaining.includes(oldChosen)?remaining.indexOf(oldChosen):Math.min(remaining.filter(i=>i<oldChosen).length,Math.max(0,remaining.length-1));multiSelection=new Set();selectionAnchor=null;save();syncLyricsEditor();renderSlides()}
+function renderBulkTools(){const count=selectedIndices().length;$('selectionCount').textContent=count+'개 선택';$('copySlides').disabled=!count;$('deleteSlides').disabled=!count;$('pasteSlides').disabled=!song()||!slideClipboard.length}
+function chooseSlide(index,e,toggle=false){commitEditorText();if(e.shiftKey&&selectionAnchor!==null){const lo=Math.min(selectionAnchor,index),hi=Math.max(selectionAnchor,index);if(!e.ctrlKey&&!e.metaKey)multiSelection.clear();for(let i=lo;i<=hi;i++)multiSelection.add(i)}else if(toggle||e.ctrlKey||e.metaKey){if(multiSelection.has(index))multiSelection.delete(index);else multiSelection.add(index);selectionAnchor=index}else{multiSelection=new Set([index]);selectionAnchor=index}chosen=index;renderSlides();if(!toggle&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey)publishChosen()}
+const SLIDE_LABELS=['','전주','1절','2절','3절','4절','후렴','프리코러스','브리지','간주','반복','마무리'];
+function labelColor(value){const colors={'':'#b6c5df','전주':'#a5b4fc','1절':'#7dd3fc','2절':'#67e8f9','3절':'#5eead4','4절':'#86efac','후렴':'#fcd34d','프리코러스':'#fdba74','브리지':'#d8b4fe','간주':'#c4b5fd','반복':'#f9a8d4','마무리':'#fda4af'};return colors[value]||'#b6c5df'}
+function labelBackground(value){const colors={'':'#303945','전주':'#303456','1절':'#173f56','2절':'#12454d','3절':'#12473e','4절':'#24442f','후렴':'#514019','프리코러스':'#53351e','브리지':'#443056','간주':'#383052','반복':'#512c43','마무리':'#512d36'};return colors[value]||'#303945'}
+function labelOptions(value){const values=SLIDE_LABELS.includes(value)?SLIDE_LABELS:[...SLIDE_LABELS,value];return values.map(v=>`<option style="color:${labelColor(v)};background-color:${labelBackground(v)}" value="${esc(v)}" ${v===value?'selected':''}>${esc(v||'구분 선택')}</option>`).join('')}
+function reorderSlide(from,boundary){
+const s=song();if(!s||!Number.isInteger(from)||!Number.isInteger(boundary)||from<0||from>=s.slides.length||boundary<0||boundary>s.slides.length)return;
+const to=boundary>from?boundary-1:boundary;if(to===from)return;
+const order=s.slides.map((_,i)=>i),labels=s.slides.map((_,i)=>s.tags?.[i]||'');
+const [text]=s.slides.splice(from,1),[label]=labels.splice(from,1),[original]=order.splice(from,1);
+s.slides.splice(to,0,text);labels.splice(to,0,label);order.splice(to,0,original);
+s.tags=labels;chosen=order.indexOf(chosen);multiSelection=new Set([...multiSelection].map(i=>order.indexOf(i)));selectionAnchor=selectionAnchor===null?null:order.indexOf(selectionAnchor);save();syncLyricsEditor();renderSlides();
+}
+function thumbnailBackground(theme){const backgrounds={blue:'#101d40,#321c53',gold:'#38200e,#64411e',emerald:'#082c30,#0e4a43',rose:'#3b1c36,#5a2b45',night:'#030818,#152343',minimal:'#101820,#293441',aurora:'#082d34,#3b2459',ocean:'#041a2c,#0b465d',rays:'#182533,#585043',galaxy:'#100a2a,#38205c',fireflies:'#061914,#23402a',petals:'#29192f,#63364e',clouds:'#10273d,#3c546b',rings:'#062831,#224757',ref_blue:'#031025,#280b3a',ref_gold:'#190b03,#64320a',ref_teal:'#00171c,#075053',ref_rose:'#47081d,#a62c64',ref_stars:'#00102c,#081e48',ref_soft:'#27272a,#4a4b50',network:'#0c1627,#1a4155',color_glow:'#123f55,#763b73',neon_wave:'#03070c,#124e68',gold_cross:'#08121c,#64451c',silk_waves:'#031124,#316a8c',amber_rays:'#100902,#62401e',sakura_drift:'#170c1d,#612b4a',church_dawn:'#111c36,#c08348',church_glass:'#121d32,#775c3a',church_candle:'#170e09,#775029',church_word:'#091c28,#8a7754'};return 'radial-gradient(ellipse at 25% 20%,'+(backgrounds[theme]||backgrounds.blue)+')'}
+function initThumbnailSize(){const slider=$('thumbSize');try{const saved=Number(appStorage.getItem('worship_clean_thumb_size_v1'));if(saved>=150&&saved<=320)slider.value=saved}catch(e){}const apply=()=>{$('slideList').style.setProperty('--card-width',slider.value+'px');try{appStorage.setItem('worship_clean_thumb_size_v1',slider.value)}catch(e){}};slider.addEventListener('input',apply);apply()}
+let slideRenderCache={songId:null,signature:null};
+function renderSlides(){
+const s=song(),list=$('slideList');if(selectionSong!==selected){selectionSong=selected;multiSelection.clear();selectionAnchor=null}
+const signature=JSON.stringify([s?.slides||[],s?.tags||[],s?.theme||'blue']);
+if(slideRenderCache.songId!==s?.id||slideRenderCache.signature!==signature){
+slideRenderCache={songId:s?.id,signature};
+list.innerHTML=(s?.slides||[]).map((v,i)=>`<div class="slide-card ${i===chosen?'selected':''} ${multiSelection.has(i)?'multi-selected':''}" draggable="true" data-index="${i}"><div class="slide-meta"><input type="checkbox" class="slide-check" data-index="${i}" ${multiSelection.has(i)?'checked':''} aria-label="${i+1}번 가사 선택"><span class="slide-number" aria-label="${i+1}번 슬라이드">${String(i+1).padStart(2,'0')}</span><span class="drag-grip" title="끌어서 순서 변경" aria-hidden="true">⠿</span><select class="slide-tag" style="color:${labelColor(s.tags?.[i]||'')};background-color:${labelBackground(s.tags?.[i]||'')}" data-index="${i}" aria-label="${i+1}번 가사 구분">${labelOptions(s.tags?.[i]||'')}</select></div><button class="slide slide-thumbnail" style="background:${thumbnailBackground(s.theme)}" data-index="${i}"><span class="thumbnail-text">${v?esc(v):'<span class="muted">간주</span>'}</span></button><span class="onair-badge">●  송출 중</span></div>`).join('')||'<p class="muted">등록된 가사가 없습니다.</p>';
+list.querySelectorAll('button').forEach(b=>b.onclick=e=>chooseSlide(+b.dataset.index,e));
+list.querySelectorAll('.slide-check').forEach(input=>input.addEventListener('click',e=>chooseSlide(+input.dataset.index,e,true)));
+list.querySelectorAll('.slide-tag').forEach(select=>{select.addEventListener('change',()=>{s.tags=s.tags||[];s.tags[+select.dataset.index]=select.value;select.style.color=labelColor(select.value);select.style.backgroundColor=labelBackground(select.value);save();syncLyricsEditor()});select.addEventListener('dragstart',e=>e.preventDefault());select.addEventListener('pointerdown',()=>select.closest('.slide-card').draggable=false);select.addEventListener('blur',()=>select.closest('.slide-card').draggable=true)});
+let dragging=null;
+function clearMarks(){list.querySelectorAll('.drop-before,.drop-after').forEach(c=>c.classList.remove('drop-before','drop-after'))}
+list.querySelectorAll('.slide-card').forEach(card=>{
+card.addEventListener('pointerdown',e=>{card.draggable=!e.target.closest('select,input')});
+card.addEventListener('dragstart',e=>{if(e.target.closest('select,input')){e.preventDefault();return}dragging=+card.dataset.index;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragging));card.classList.add('dragging')});
+card.addEventListener('dragend',()=>{dragging=null;clearMarks();card.classList.remove('dragging')});
+card.addEventListener('dragover',e=>{if(dragging===null)return;e.preventDefault();e.dataTransfer.dropEffect='move';clearMarks();const rect=card.getBoundingClientRect();card.classList.add(e.clientX<rect.left+rect.width/2?'drop-before':'drop-after')});
+card.addEventListener('drop',e=>{if(dragging===null)return;e.preventDefault();e.stopPropagation();const rect=card.getBoundingClientRect(),boundary=+card.dataset.index+(e.clientX>=rect.left+rect.width/2?1:0),from=dragging;dragging=null;clearMarks();reorderSlide(from,boundary)});
+});
+list.ondragover=e=>{if(dragging===null)return;e.preventDefault();const panel=$('slidesWorkspace'),r=panel.getBoundingClientRect();if(e.clientY<r.top+70)panel.scrollTop-=22;else if(e.clientY>r.bottom-70)panel.scrollTop+=22};
+}
+list.querySelectorAll('.slide-card').forEach(card=>{const i=+card.dataset.index;card.classList.toggle('selected',i===chosen);card.classList.toggle('multi-selected',multiSelection.has(i));const check=card.querySelector('.slide-check');if(check)check.checked=multiSelection.has(i)});
+$('prev').disabled=chosen<=0;$('next').disabled=!s||chosen>=s.slides.length-1;$('send').disabled=!s;$('insertBlank').disabled=!s;drawLive();renderBulkTools();syncLyricsEditor();followChosen()
+}
+function liveSlideMatches(s,index){return !!s&&!live.black&&live.songId===s.id&&live.slideIndex===index&&live.text===s.slides[index]}
+function updateStudioChrome(){
+if(!$('headerLiveState'))return;
+const active=!!(live.text||live.title)&&!live.black,label=live.black?'검정 화면':active?'송출 중':'대기';
+$('headerLiveState').textContent='● '+label;$('headerLiveState').dataset.state=live.black?'black':active?'live':'idle';
+$('studioLibraryStatus').textContent='라이브러리 '+songs.length+'곡 · 재생 목록 '+organization.playlists.length+'개';
+$('studioOutputStatus').textContent=live.black?'BLACK OUT':active?'LIVE · '+(live.title||'가사'):'OUTPUT · 대기';
+$('slideList')?.querySelectorAll('.slide-card').forEach(card=>{const on=liveSlideMatches(song(),+card.dataset.index);card.classList.toggle('onair',on);if(on)card.setAttribute('aria-label',(+card.dataset.index+1)+'번 가사 송출 중');else card.removeAttribute('aria-label')});
+}
+function drawLive(){updateStudioChrome();if(!$('previewText'))return;$('black').textContent=live.black?'검정 화면 ON · 해제하기':'검정 화면 OFF · 켜기';$('black').classList.toggle('black-active',live.black);$('black').setAttribute('aria-pressed',String(live.black));$('previewText').textContent=live.black?'':live.text;$('previewText').parentElement.dataset.position=live.position||'middle';$('status').classList.toggle('on-air',!!(live.text||live.title)&&!live.black);$('status').textContent=live.black?'● 검정 화면 송출 중':(live.text||live.title)?`● 송출 중: ${live.title||'가사'}${!live.text?' · 간주 (배경만)':''}`:'● 송출 대기 중';$('previewFrame').style.background=live.black?'#000':'#071022';$('previewParticles').style.visibility=live.black?'hidden':'visible'}
+function drawAmbient(ctx,w,h,t,theme){
+if(w<=0||h<=0)return;ctx.save();
+if(theme==='aurora'){
+ctx.globalCompositeOperation='screen';
+for(let band=0;band<4;band++){ctx.beginPath();for(let x=0;x<=w+12;x+=12){const y=h*(.28+band*.085)+Math.sin(x/w*5+t*.42+band*.9)*h*.09+Math.sin(x/w*11-t*.2)*h*.025;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.lineTo(w,h*.85);ctx.lineTo(0,h*.85);ctx.closePath();const g=ctx.createLinearGradient(0,h*.1,0,h*.85);g.addColorStop(0,'rgba(65,240,180,0)');g.addColorStop(.35,band%2?'rgba(136,110,245,.075)':'rgba(60,225,178,.09)');g.addColorStop(1,'rgba(40,130,180,0)');ctx.fillStyle=g;ctx.fill()}
+}else if(theme==='ocean'){
+for(let n=0;n<12;n++){ctx.beginPath();for(let x=0;x<=w+12;x+=12){const y=h*(.48+n*.047)+Math.sin(x/w*7+t*.55+n*.43)*h*.016+Math.sin(x/w*14-t*.3)*h*.008;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.strokeStyle='rgba(100,213,233,'+(.035+n*.004)+')';ctx.lineWidth=1+n*.25;ctx.stroke()}
+}else if(theme==='rays'){
+ctx.globalCompositeOperation='screen';
+for(let n=0;n<6;n++){const center=w*(.12+n*.17)+Math.sin(t*.2+n)*w*.07;const g=ctx.createLinearGradient(center,0,center,h);g.addColorStop(0,'rgba(255,232,185,.095)');g.addColorStop(1,'rgba(203,223,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(center-w*.018,-h*.1);ctx.lineTo(center+w*.025,-h*.1);ctx.lineTo(center+w*.3,h);ctx.lineTo(center+w*.04,h);ctx.closePath();ctx.fill()}
+}else if(theme==='galaxy'){
+ctx.translate(w*.5,h*.46);ctx.scale(1,.56);ctx.rotate(t*.025);
+for(let n=0;n<170;n++){const f=n/170,r=Math.sqrt(f)*Math.max(w,h)*.48,a=n*2.39996+t*.06;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,.6+(n%4)*.35,0,Math.PI*2);ctx.fillStyle='rgba(218,211,255,'+(.13+.22*(.5+.5*Math.sin(n+t)))+')';ctx.fill()}
+}else if(theme==='fireflies'){
+ctx.globalCompositeOperation='screen';for(let n=0;n<28;n++){const x=w*(.5+.45*Math.sin(n*7.3+t*.09+(n%3)*.2)),y=h*(.5+.42*Math.sin(n*3.7+t*.13));const radius=4+(n%4)*2,g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,'rgba(218,255,131,'+(.3+.2*Math.sin(t+n))+')');g.addColorStop(1,'rgba(173,232,92,0)');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2)}
+}else if(theme==='petals'){
+for(let n=0;n<26;n++){const x=((n*.173*w+t*(8+n%4)*3+Math.sin(t*.3+n)*w*.04)%(w+40)+w+40)%(w+40)-20,y=((n*.287*h+t*(9+n%5)*2)%(h+40))-20;ctx.save();ctx.translate(x,y);ctx.rotate(t*.3+n);ctx.beginPath();ctx.ellipse(0,0,3+n%4,1.7+n%2,0,0,Math.PI*2);ctx.fillStyle='rgba(245,182,211,.28)';ctx.fill();ctx.restore()}
+}else if(theme==='clouds'){
+for(let n=0;n<7;n++){const x=((n*w*.27+t*10)%(w*1.8))-w*.4,y=h*(.12+(n%3)*.25),r=w*.28,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(181,205,226,.055)');g.addColorStop(1,'rgba(181,205,226,0)');ctx.save();ctx.translate(x,y);ctx.scale(1,.32);ctx.translate(-x,-y);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
+}else if(theme==='rings'){
+ctx.save();ctx.translate(w*.5,h*.56);ctx.scale(1,.42);for(let n=0;n<7;n++){const progress=((t*.065+n/7)%1),r=progress*Math.max(w,h)*.7;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.strokeStyle='rgba(159,227,232,'+((1-progress)*.12)+')';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore()
+}
+ctx.restore();
+}
+const REFERENCE_PARTICLES={
+ref_blue:{base:['#031025','#100718'],colors:['37,147,255','115,65,232','231,63,239'],count:700},
+ref_gold:{base:['#190b03','#0e0603'],colors:['255,169,38','248,121,18','255,214,105'],count:1250},
+ref_teal:{base:['#00171c','#000c16'],colors:['28,201,199','72,235,208','147,184,55'],count:1050},
+ref_rose:{base:['#47081d','#1c0513'],colors:['255,140,194','247,82,153','255,193,218'],count:1500},
+ref_stars:{base:['#00102c','#000817'],colors:['117,173,255','174,205,255','97,123,222'],count:1500},
+ref_soft:{base:['#27272a','#17171a'],colors:['203,208,217','154,161,172','224,224,231'],count:42}
+},referenceFields={};
+function referenceField(theme){
+if(referenceFields[theme])return referenceFields[theme];
+let state=83;for(const char of theme)state=(state*31+char.charCodeAt(0))>>>0;
+const random=()=>{state=(1664525*state+1013904223)>>>0;return state/4294967296};
+return referenceFields[theme]=Array.from({length:REFERENCE_PARTICLES[theme].count},()=>({x:random(),y:random(),z:random(),phase:random()*Math.PI*2,speed:.5+random(),color:Math.floor(random()*3)}));
+}
+function drawReferenceParticles(ctx,w,h,time,theme){time*=2;
+const config=REFERENCE_PARTICLES[theme];if(!config||w<=0||h<=0)return;
+const unit=Math.min(w/1600,h/900),tau=Math.PI*2,soft=theme==='ref_soft',stars=theme==='ref_stars',rose=theme==='ref_rose',gold=theme==='ref_gold',teal=theme==='ref_teal';
+ctx.save();let base=ctx.createLinearGradient(0,0,w,h);base.addColorStop(0,config.base[0]);base.addColorStop(1,config.base[1]);ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+function glow(x,y,r,color,alpha){r=Math.max(.01,r);const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+color+','+alpha+')');g.addColorStop(.25,'rgba('+color+','+(alpha*.45)+')');g.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+if(rose){glow(w*.5,h*-.05,w*.58,'255,68,142',.55);glow(w*.5,h*.03,w*.14,'255,204,227',.24)}
+else if(teal)glow(w*.03,h*.94,w*.4,'25,160,166',.26);
+else if(soft)glow(w*.55,h*.5,w*.68,'173,180,190',.13);
+else if(stars)glow(w*.48,h*.45,w*.57,'18,66,145',.25);
+else for(let n=0;n<4;n++)glow(w*(.13+n*.25+.04*Math.sin(time*.27+n)),h*(.3+.22*Math.sin(n*2+time*.13)),w*.38,config.colors[n%3],gold?.11:.13);
+ctx.globalCompositeOperation='screen';
+for(const p of referenceField(theme)){
+let nx=(p.x+time*.012*p.speed)%1,ny=(p.y-time*.006*p.speed+10)%1;
+if(rose){ny=.66+Math.sin(nx*8+time*.5+p.z*1.8)*(.035+p.z*.095)+(p.y-.5)*.15*p.z}
+else if(gold){ny=.62+Math.sin(nx*7+time*.23+p.phase*.25)*.09+(p.y-.5)*(.12+p.z*.64)}
+else if(teal){nx=Math.pow(nx,1.35);ny=(p.y-time*.009*p.speed+10)%1}
+let x=nx*w,y=ny*h,r,alpha;
+if(stars){r=(.35+p.z*.85)*unit;alpha=.12+.5*p.z*(.65+.35*Math.sin(time*.7+p.phase))}
+else if(soft){r=(4+p.z*12)*unit;alpha=.08+.08*(.5+.5*Math.sin(time*.3+p.phase))}
+else{r=(.45+Math.pow(p.z,7)*16)*unit;alpha=.18+.47*(.5+.5*Math.sin(time*.7+p.phase));if(rose)r*=.7}
+const color=config.colors[p.color];if(r>3*unit){glow(x,y,r*2.8,color,soft?alpha:alpha*.36)}
+ctx.beginPath();ctx.fillStyle='rgba('+color+','+(soft?alpha*.3:alpha)+')';ctx.arc(x,y,Math.max(.12,r),0,tau);ctx.fill();
+if(!soft&&p.z>.985&&!stars)glow(x,y,r*3.5,color,.16);
+}
+ctx.globalCompositeOperation='source-over';const shade=ctx.createRadialGradient(w*.5,h*.5,w*.15,w*.5,h*.5,Math.max(w,h)*.7);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);ctx.restore();
+}
+let networkSeeds=null;
+function drawNetwork(ctx,w,h,time){time*=2;
+if(w<=0||h<=0)return;
+if(!networkSeeds){let state=419;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};networkSeeds=Array.from({length:108},(_,i)=>({x:rand(),y:rand(),p:rand()*Math.PI*2,s:.4+rand()*.6,r:.7+rand()*1.2,cluster:i<23}))}
+const unit=Math.min(w/1600,h/900),limit=Math.min(w,h)*.22;
+ctx.save();const base=ctx.createLinearGradient(0,0,w,h);base.addColorStop(0,'#0c1627');base.addColorStop(.5,'#142638');base.addColorStop(1,'#08121f');ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(.01,r));g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+glow(w*(.5+.04*Math.sin(time*.07)),h*.5,Math.max(w,h)*.42,'28,116,164',.15);
+const nodes=networkSeeds.map(p=>{const x=p.cluster?.5+(p.x-.5)*.4:p.x,y=p.cluster?.5+(p.y-.5)*.56:p.y;return {...p,x:(x+Math.sin(time*.14*p.s+p.p)*.045)*w,y:(y+Math.cos(time*.12*p.s+p.p)*.055)*h}});
+for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);if(d>limit)continue;const bright=a.cluster&&b.cluster,opacity=(1-d/limit)*(bright?.55:.22);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineWidth=Math.max(.45,(bright?1.25:.7)*unit);ctx.strokeStyle='rgba('+(bright?'74,205,245':'172,197,217')+','+opacity+')';ctx.stroke();
+if(bright&&((i+j)%7===0)){const progress=(time*.13+i*.17)%1;glow(a.x+(b.x-a.x)*progress,a.y+(b.y-a.y)*progress,Math.max(1,3*unit),'108,226,255',.46)}
+}
+for(const p of nodes){const alpha=(p.cluster?.85:.55)+.12*Math.sin(time*.6+p.p),radius=Math.max(.4,(p.cluster?p.r*1.65:p.r)*unit);glow(p.x,p.y,radius*5,p.cluster?'65,210,255':'173,206,230',p.cluster?.28:.12);ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle='rgba('+(p.cluster?'218,251,255':'219,232,243')+','+alpha+')';ctx.fill()}
+ctx.restore();
+}
+const EXTRA_MOTION_THEMES=['color_glow','neon_wave','gold_cross'];
+let crossStars=null;
+function drawExtraMotion(ctx,w,h,t,theme){t*=2;
+if(w<=0||h<=0)return;const unit=Math.min(w/1600,h/900);
+ctx.save();ctx.fillStyle=theme==='color_glow'?'#040b1c':theme==='neon_wave'?'#020507':'#061018';ctx.fillRect(0,0,w,h);
+function glow(x,y,r,color,alpha){r=Math.max(.01,r);const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+color+','+alpha+')');g.addColorStop(.38,'rgba('+color+','+(alpha*.7)+')');g.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+if(theme==='color_glow'){
+ctx.globalCompositeOperation='screen';
+const lights=[[.24,.62,.31,'0,223,165'],[.45,.49,.4,'63,72,211'],[.75,.62,.26,'249,96,164'],[.7,.17,.29,'0,186,145'],[.62,.9,.24,'28,155,159']];
+for(let n=0;n<lights.length;n++){const [x,y,r,color]=lights[n];ctx.save();ctx.translate((x+.035*Math.sin(t*.14+n))*w,(y+.055*Math.cos(t*.12+n))*h);ctx.scale(1,.85+.1*Math.sin(t*.08+n));glow(0,0,Math.max(w,h)*r,color,.52+.06*Math.sin(t*.13+n));ctx.restore()}
+}else if(theme==='neon_wave'){
+const colors=['57,155,255','58,226,226','155,132,231','92,202,255'];
+for(let n=0;n<5;n++){const color=colors[n%4],phase=n*.45;
+for(const layer of [0,1,2]){ctx.beginPath();for(let step=0;step<=180;step++){const x=step/180*w,y=h*(.59+Math.sin(step/180*Math.PI*3.7-t*.42+phase)*(.155+.018*Math.sin(t*.1+n)));step?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+ctx.strokeStyle='rgba('+color+','+([.045,.11,.85][layer])+')';ctx.lineWidth=Math.max(.7,[26,12,3.5][layer]*unit);ctx.shadowColor='rgb('+color+')';ctx.shadowBlur=[0,12,6][layer]*unit;ctx.stroke()}
+}ctx.shadowBlur=0;
+}else{
+if(!crossStars){let seed=201;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};crossStars=Array.from({length:720},()=>({a:random()*Math.PI*2,r:random(),p:random()*Math.PI*2,z:random(),x:random(),y:random()}))}
+glow(w*.5,h*.5,Math.max(w,h)*.37,'150,134,75',.13);
+const cx=w*.5,cy=h*.5;
+for(let n=0;n<22;n++){const a=n/22*Math.PI*2+.025*Math.sin(t*.08+n),r=Math.min(w,h)*(.3+.1*Math.sin(n));const g=ctx.createLinearGradient(cx,cy,cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.addColorStop(0,'rgba(255,219,139,.015)');g.addColorStop(.4,'rgba(255,219,139,.05)');g.addColorStop(1,'rgba(255,219,139,0)');ctx.strokeStyle=g;ctx.lineWidth=(8+n%5*3)*unit;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.stroke()}
+for(let i=0;i<crossStars.length;i++){const p=crossStars[i],moving=i<430;let x,y,alpha;if(moving){const radius=((p.r+t*.014)%1),a=p.a+.018*Math.sin(t*.2+p.p);x=cx+Math.cos(a)*radius*w*.62;y=cy+Math.sin(a)*radius*h*.59;alpha=Math.sin(radius*Math.PI)*(.25+.5*p.z)}else{x=p.x*w;y=p.y*h;alpha=.12+.43*(.5+.5*Math.sin(t*.4+p.p))}
+const r=Math.max(.2,(.4+p.z*1.65)*unit);if(p.z>.9)glow(x,y,r*5,'255,220,139',alpha*.4);ctx.fillStyle='rgba(255,232,173,'+alpha+')';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+const size=Math.min(w*.38,h*.66),bar=size*.1,arm=size*.32,top=-size*.48,bottom=size*.52,junction=-size*.16;
+ctx.save();ctx.translate(cx,cy);ctx.beginPath();ctx.moveTo(-bar/2,top);ctx.lineTo(bar/2,top);ctx.lineTo(bar/2,junction-bar/2);ctx.lineTo(arm,junction-bar/2);ctx.lineTo(arm,junction+bar/2);ctx.lineTo(bar/2,junction+bar/2);ctx.lineTo(bar/2,bottom);ctx.lineTo(-bar/2,bottom);ctx.lineTo(-bar/2,junction+bar/2);ctx.lineTo(-arm,junction+bar/2);ctx.lineTo(-arm,junction-bar/2);ctx.lineTo(-bar/2,junction-bar/2);ctx.closePath();
+ctx.lineJoin='round';ctx.shadowColor='#ffc16a';ctx.shadowBlur=(24+4*Math.sin(t*.4))*unit;ctx.lineWidth=Math.max(1,9*unit);ctx.strokeStyle='rgba(255,213,129,.4)';ctx.stroke();ctx.shadowBlur=10*unit;ctx.lineWidth=Math.max(.8,5.5*unit);ctx.strokeStyle='#fff1b6';ctx.stroke();ctx.restore();
+}
+ctx.restore();
+}
+function drawBackgroundThumbnail(ctx,w,h,t,theme){if(CHURCH_THEMES.includes(theme)){drawChurchScene(ctx,w,h,t,theme);return}if(theme==='sakura_drift'){drawSakura(ctx,w,h,t);return}if(SOFT_SCENE_THEMES.includes(theme)){drawSoftScene(ctx,w,h,t,theme);return}if(EXTRA_MOTION_THEMES.includes(theme))drawExtraMotion(ctx,w,h,t,theme);else if(theme==='network')drawNetwork(ctx,w,h,t);else drawReferenceParticles(ctx,w,h,t,theme)}
+const SOFT_SCENE_THEMES=['silk_waves','amber_rays'];
+let amberDust=null;
+function drawSoftScene(ctx,w,h,t,theme){t*=2;
+if(w<=0||h<=0)return;const unit=Math.min(w/1600,h/900);
+ctx.save();
+const base=ctx.createLinearGradient(0,0,0,h);
+if(theme==='silk_waves'){base.addColorStop(0,'#030c1b');base.addColorStop(.6,'#05182b');base.addColorStop(1,'#123e5b')}else{base.addColorStop(0,'#211207');base.addColorStop(.5,'#160d05');base.addColorStop(1,'#080603')}
+ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(.01,r));g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+if(theme==='silk_waves'){
+const colors=['88,171,193','132,206,220','203,233,251','87,175,220','131,211,248'];
+for(let n=0;n<5;n++){
+const phase=n*.95+t*(.14+n*.025),baseline=.79+n*.018,amplitude=.055+(n%3)*.019;
+const wave=x=>h*(baseline+Math.sin(x/w*Math.PI*(2.7+n*.22)+phase)*amplitude+Math.cos(x/w*7-t*.12+n)*.012);
+ctx.beginPath();for(let i=0;i<=160;i++){const x=w*i/160,y=wave(x);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+const g=ctx.createLinearGradient(0,h*.61,0,h);g.addColorStop(0,'rgba('+colors[n]+',.3)');g.addColorStop(.55,'rgba('+colors[n]+',.24)');g.addColorStop(1,'rgba('+colors[n]+',.02)');ctx.fillStyle=g;ctx.fill();
+ctx.beginPath();for(let i=0;i<=160;i++){const x=w*i/160,y=wave(x);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='rgba('+colors[n]+','+(n===2?.38:.2)+')';ctx.lineWidth=Math.max(.5,1.5*unit);ctx.stroke();
+}
+}else{
+const originX=w*(.48+.035*Math.sin(t*.08)),originY=-h*.16;
+glow(originX,h*-.1,Math.max(w,h)*.62,'236,168,82',.2);
+ctx.globalCompositeOperation='screen';
+for(let n=0;n<11;n++){
+const target=w*(.04+n*.092+.04*Math.sin(t*.1+n)),spread=w*(.03+.018*(.5+.5*Math.sin(n*4)));
+const g=ctx.createLinearGradient(originX,originY,target,h*1.1);g.addColorStop(0,'rgba(255,214,148,.18)');g.addColorStop(.35,'rgba(230,170,97,'+(.036+.016*Math.sin(t*.13+n))+')');g.addColorStop(1,'rgba(189,125,61,0)');
+ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(originX-w*.012,originY);ctx.lineTo(originX+w*.012,originY);ctx.lineTo(target+spread,h*1.1);ctx.lineTo(target-spread,h*1.1);ctx.closePath();ctx.fill();
+}
+if(!amberDust){let seed=149;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};amberDust=Array.from({length:220},()=>({x:rand(),y:rand(),r:rand(),p:rand()*Math.PI*2,s:.4+rand()}))}
+for(const p of amberDust){const x=((p.x+t*.002*p.s+Math.sin(t*.1+p.p)*.01)%1)*w,y=((p.y-t*.007*p.s+10)%1)*h,r=Math.max(.25,(.4+p.r*1.5)*unit),a=.12+.34*(.5+.5*Math.sin(t*.35+p.p));if(p.r>.92)glow(x,y,r*5,'255,188,92',a*.35);ctx.beginPath();ctx.ellipse(x,y,r*.65,r*1.5,.3,0,Math.PI*2);ctx.fillStyle='rgba(255,194,112,'+a+')';ctx.fill()}
+ctx.globalCompositeOperation='source-over';
+const vignette=ctx.createRadialGradient(w*.5,h*.4,w*.1,w*.5,h*.4,Math.max(w,h)*.65);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+}
+ctx.restore();
+}
+let sakuraField=null,sakuraSprites=null;
+const sakuraBackgrounds=new WeakMap();
+function prepareSakuraSprites(){
+if(sakuraSprites)return sakuraSprites;
+sakuraSprites=[0,1.5].map(blur=>{const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;const c=canvas.getContext('2d');c.translate(48,48);c.filter=blur?'blur('+blur+'px)':'none';const size=28,g=c.createLinearGradient(-size,-size,size,size);g.addColorStop(0,'#fff0f4');g.addColorStop(.5,'#f4a8c6');g.addColorStop(1,'#b94e83');c.fillStyle=g;c.beginPath();c.moveTo(0,size*.95);c.bezierCurveTo(-size*.85,size*.25,-size*.8,-size*.6,-size*.15,-size*.92);c.lineTo(0,-size*.67);c.lineTo(size*.18,-size*.92);c.bezierCurveTo(size*.9,-size*.45,size*.55,size*.5,0,size*.95);c.closePath();c.fill();return canvas});return sakuraSprites;
+}
+function drawSakura(ctx,w,h,t){
+if(w<=0||h<=0)return;t*=4;const unit=Math.min(w/1600,h/900),sprites=prepareSakuraSprites();
+if(!sakuraField){let seed=865;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sakuraField=Array.from({length:90},()=>({x:rand(),y:rand(),z:rand(),phase:rand()*Math.PI*2,speed:.65+rand()*.65,angle:rand()*Math.PI*2}))}
+let cached=sakuraBackgrounds.get(ctx);if(!cached||cached.w!==w||cached.h!==h){const bg=document.createElement('canvas');bg.width=Math.max(1,Math.min(960,Math.round(w)));bg.height=Math.max(1,Math.round(bg.width*h/w));const c=bg.getContext('2d'),bw=bg.width,bh=bg.height;const base=c.createLinearGradient(0,0,bw,bh);base.addColorStop(0,'#0c0b18');base.addColorStop(.5,'#291226');base.addColorStop(1,'#100b17');c.fillStyle=base;c.fillRect(0,0,bw,bh);const haze=c.createRadialGradient(bw*.7,bh*.18,0,bw*.7,bh*.18,bw*.7);haze.addColorStop(0,'rgba(150,67,112,.16)');haze.addColorStop(1,'rgba(50,25,50,0)');c.fillStyle=haze;c.fillRect(0,0,bw,bh);cached={w,h,canvas:bg};sakuraBackgrounds.set(ctx,cached)}
+ctx.save();ctx.drawImage(cached.canvas,0,0,w,h);
+const count=w<700?55:90;
+for(let i=0;i<count;i++){const p=sakuraField[i],depth=.25+p.z*.75,x=((p.x+t*.023*p.speed*depth+Math.sin(t*.7+p.phase)*.025)%1.14-.07)*w,y=((p.y+t*.034*p.speed*depth)%1.2-.1)*h,size=(3+Math.pow(p.z,2)*22)*unit;
+ctx.save();ctx.translate(x,y);ctx.rotate(p.angle+t*(.38+p.speed*.24));ctx.scale(.22+.78*Math.abs(Math.cos(t*.8+p.phase)),.75+.25*Math.sin(t*.4+p.phase));ctx.globalAlpha=.22+depth*.64;const sprite=sprites[p.z>.91||p.z<.2?1:0],diameter=size*96/28;ctx.drawImage(sprite,-diameter/2,-diameter/2,diameter,diameter);ctx.restore()}
+ctx.restore();
+}
+const CHURCH_THEMES=['church_dawn','church_glass','church_candle','church_word'];
+function drawChurchScene(c,w,h,t,k){
+if(w<=0||h<=0)return;const u=Math.min(w,h);c.save();
+const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,k==='church_candle'?'#100b08':'#071322');bg.addColorStop(1,k==='church_dawn'?'#725043':k==='church_candle'?'#2c1d11':'#182c37');c.fillStyle=bg;c.fillRect(0,0,w,h);
+function glow(x,y,r,color,a){const g=c.createRadialGradient(x,y,0,x,y,Math.max(.01,r));g.addColorStop(0,'rgba('+color+','+a+')');g.addColorStop(1,'rgba('+color+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+if(k==='church_dawn'){
+glow(w*(.65+.02*Math.sin(t*.1)),h*.72,w*.5,'255,182,103',.5);
+for(let n=0;n<3;n++){c.beginPath();c.moveTo(0,h);for(let i=0;i<=60;i++)c.lineTo(w*i/60,h*(.83+n*.055)+Math.sin(i/60*5+n)*h*.035);c.lineTo(w,h);c.closePath();c.fillStyle=['#25313b','#16252e','#0b1922'][n];c.fill()}
+const x=w*.24,y=h*.79,s=u*.18;c.fillStyle='#0c1922';c.fillRect(x-s*.055,y-s,s*.11,s*1.1);c.fillRect(x-s*.31,y-s*.7,s*.62,s*.1);
+for(let n=0;n<4;n++)glow(w*(.1+n*.28+.06*Math.sin(t*.13+n)),h*(.32+n*.08),w*.19,'185,201,218',.035);
+}else if(k==='church_glass'){
+const x=w*.5,y=h*.46,r=u*.34;glow(x,y,u*.65,'207,170,91',.15);
+for(let n=0;n<12;n++){c.beginPath();c.moveTo(x,y);c.arc(x,y,r,n/12*Math.PI*2,(n+1)/12*Math.PI*2);c.closePath();c.fillStyle=['#284b62','#496a70','#81653d','#3c526d'][n%4];c.globalAlpha=.42+.08*Math.sin(t*.28+n);c.fill();c.strokeStyle='#152330';c.lineWidth=Math.max(1,u*.007);c.stroke()}
+c.globalAlpha=.65;c.fillStyle='#e2c68a';c.fillRect(x-u*.014,y-u*.16,u*.028,u*.33);c.fillRect(x-u*.095,y-u*.07,u*.19,u*.025);c.globalAlpha=1;
+for(let n=0;n<5;n++){const dx=w*(.15+n*.17+.04*Math.sin(t*.17+n)),g=c.createLinearGradient(x,0,dx,h);g.addColorStop(0,'rgba(231,205,151,.09)');g.addColorStop(1,'rgba(169,204,212,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-u*.015,0);c.lineTo(x+u*.015,0);c.lineTo(dx+w*.08,h);c.lineTo(dx-w*.03,h);c.fill()}
+}else if(k==='church_candle'){
+for(let n=0;n<3;n++){const x=w*(.2+n*.3),y=h*(.84-(n%2)*.04),s=u*(.095+(n%2)*.025),f=1+.035*Math.sin(t*4+n)+.02*Math.sin(t*7+n);glow(x,y-s*1.35,u*.33,'245,165,63',.16*f);const wax=c.createLinearGradient(x-s*.25,0,x+s*.25,0);wax.addColorStop(0,'#88744f');wax.addColorStop(.5,'#d0b981');wax.addColorStop(1,'#6a5638');c.fillStyle=wax;c.fillRect(x-s*.22,y-s,s*.44,s*1.5);c.save();c.translate(x+Math.sin(t*2+n)*s*.025,y-s*1.04);c.scale(1,f);c.beginPath();c.moveTo(0,-s*.56);c.bezierCurveTo(-s*.24,-s*.2,-s*.15,s*.06,0,s*.07);c.bezierCurveTo(s*.2,s*.04,s*.16,-s*.24,0,-s*.56);c.fillStyle='#f6c568';c.fill();c.beginPath();c.ellipse(0,-s*.07,s*.055,s*.13,0,0,Math.PI*2);c.fillStyle='#fff2bd';c.fill();c.restore()}
+}else{
+const x=w*.5,y=h*.8,b=w*.34,d=h*.12;glow(x,y-h*.2,w*.38,'224,209,153',.17);c.fillStyle='#b5ab87';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-b*.45,y-d*.6,x-b,y-d*.2);c.lineTo(x-b*1.05,y+d*.75);c.quadraticCurveTo(x-b*.45,y+d*.25,x,y+d);c.quadraticCurveTo(x+b*.45,y+d*.25,x+b*1.05,y+d*.75);c.lineTo(x+b,y-d*.2);c.quadraticCurveTo(x+b*.45,y-d*.6,x,y);c.fill();c.strokeStyle='#655e4c';c.lineWidth=Math.max(.5,u*.002);for(let n=0;n<6;n++){const yy=y+d*(.03+n*.1);c.beginPath();c.moveTo(x-b*.85,yy);c.quadraticCurveTo(x-b*.4,yy-d*.22,x-b*.08,yy+d*.18);c.moveTo(x+b*.08,yy+d*.18);c.quadraticCurveTo(x+b*.4,yy-d*.22,x+b*.85,yy);c.stroke()}
+for(let n=0;n<5;n++){const shift=Math.sin(t*.15+n)*w*.03,g=c.createLinearGradient(x+shift,0,x,y);g.addColorStop(0,'rgba(255,229,171,.10)');g.addColorStop(1,'rgba(255,229,171,0)');c.fillStyle=g;c.beginPath();c.moveTo(x+shift-w*.02,0);c.lineTo(x+shift+w*.02,0);c.lineTo(x+w*(.05+n*.025),y);c.lineTo(x-w*(.05+n*.025),y);c.fill()}
+}
+for(let n=0;n<36;n++){const x=((n*.618033+t*.002*(1+n%3))%1)*w,y=((n*.381966-t*.008+10)%1)*h;c.beginPath();c.arc(x,y,Math.max(.3,u*(.0006+(n%3)*.0003)),0,Math.PI*2);c.fillStyle='rgba(247,226,174,'+(.12+.12*(.5+.5*Math.sin(t+n)))+')';c.fill()}c.restore();
+}
+const BACKGROUND_PALETTES=(()=>{const palettes={blue:{stops:['#07152e','#18234e','#180d34'],glows:['95,147,255','155,97,255','93,210,255'],dot:'211,231,255'},gold:{stops:['#1c120c','#50301c','#23151b'],glows:['255,176,78','255,221,135','255,118,90'],dot:'255,230,180'},emerald:{stops:['#061b20','#123b42','#081d32'],glows:['38,220,191','56,164,230','126,255,200'],dot:'201,255,242'},rose:{stops:['#201128','#4a2348','#23152d'],glows:['255,120,171','255,170,102','181,120,255'],dot:'255,220,237'},night:{stops:['#020612','#09142c','#030716'],glows:['35,75,155','65,96,175','80,110,200'],dot:'225,235,255'},minimal:{stops:['#0a1019','#1c2631','#0b141f'],glows:['90,125,157','70,103,130','105,120,145'],dot:'205,217,230'}};Object.assign(palettes,{
+aurora:{stops:['#030f20','#092335','#160e32'],glows:['36,215,166','111,86,235','40,155,215'],dot:'181,245,236'},
+ocean:{stops:['#031021','#063047','#031726'],glows:['20,119,167','22,169,181','32,97,160'],dot:'159,222,240'},
+rays:{stops:['#091427','#263548','#151c30'],glows:['230,195,135','159,184,218','246,218,164'],dot:'247,231,195'},
+galaxy:{stops:['#030614','#170f30','#08112b'],glows:['112,71,191','47,91,184','191,100,184'],dot:'232,219,255'},
+fireflies:{stops:['#020e10','#0c241c','#051413'],glows:['61,112,61','55,125,108','105,133,55'],dot:'224,255,169'},
+petals:{stops:['#1b1024','#352037','#161529'],glows:['184,97,151','124,88,159','220,141,159'],dot:'255,213,233'},
+clouds:{stops:['#06172d','#1c354c','#101b30'],glows:['97,144,181','129,154,185','73,117,162'],dot:'201,224,244'},
+rings:{stops:['#04151c','#0b303a','#091b2e'],glows:['57,151,161','48,110,161','93,170,174'],dot:'184,241,244'}
+});return palettes})();
+function particles(canvas,getTheme){const ctx=canvas.getContext('2d');let w=0,h=0,points=[];function resize(){const r=canvas.getBoundingClientRect(),d=getTheme?.()==='sakura_drift'?Math.min(1,1600/Math.max(1,r.width),900/Math.max(1,r.height)):Math.min(1.5,1920/Math.max(1,r.width),1080/Math.max(1,r.height));w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);points=Array.from({length:Math.max(40,Math.floor(w*h/8500))},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*2.2,s:.1+Math.random()*.5,p:Math.random()*6.28}))}new ResizeObserver(resize).observe(canvas);let t=0,lastSakuraTime=null,lastSakuraPaint=-Infinity,lastTheme=null,lastClock=null,lastGeneralPaint=-Infinity,motionStep=1;function frame(now=performance.now()){const elapsed=lastClock===null?0:Math.min(.1,Math.max(0,(now-lastClock)/1000));lastClock=now;const specialTheme=getTheme?.()||'blue';if(document.hidden||live.black||w<=0||h<=0){lastSakuraTime=now;lastGeneralPaint=now;requestAnimationFrame(frame);return}if(specialTheme!==lastTheme){lastTheme=specialTheme;resize();lastSakuraTime=null;lastSakuraPaint=-Infinity}if(CHURCH_THEMES.includes(specialTheme)){if(lastSakuraTime!==null)t+=Math.min(.1,Math.max(0,(now-lastSakuraTime)/1000))*.48;lastSakuraTime=now;if(!document.hidden&&!live.black&&now-lastSakuraPaint>=1000/24-.5){lastSakuraPaint=now;drawChurchScene(ctx,w,h,t,specialTheme)}requestAnimationFrame(frame);return}if(specialTheme==='sakura_drift'){if(lastSakuraTime!==null)t+=Math.min(.1,Math.max(0,(now-lastSakuraTime)/1000))*.48;lastSakuraTime=now;const fps=isStage?30:20;if(document.hidden||live.black||w<=0||h<=0||now-lastSakuraPaint<1000/fps-.5){requestAnimationFrame(frame);return}lastSakuraPaint=now;drawSakura(ctx,w,h,t);requestAnimationFrame(frame);return}t+=elapsed*.48;const fps=isStage?30:20;if(now-lastGeneralPaint<1000/fps-.5){requestAnimationFrame(frame);return}motionStep=Number.isFinite(lastGeneralPaint)?Math.min(6,Math.max(0,(now-lastGeneralPaint)*.06)):1;lastGeneralPaint=now;if(SOFT_SCENE_THEMES.includes(specialTheme)){drawSoftScene(ctx,w,h,t,specialTheme);requestAnimationFrame(frame);return}if(EXTRA_MOTION_THEMES.includes(specialTheme)){drawExtraMotion(ctx,w,h,t,specialTheme);requestAnimationFrame(frame);return}if(specialTheme==='network'){drawNetwork(ctx,w,h,t);requestAnimationFrame(frame);return}if(REFERENCE_PARTICLES[specialTheme]){drawReferenceParticles(ctx,w,h,t,specialTheme);requestAnimationFrame(frame);return}ctx.clearRect(0,0,w,h);const theme=getTheme?.()||'blue',palette=BACKGROUND_PALETTES[theme]||BACKGROUND_PALETTES.blue;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,palette.stops[0]);g.addColorStop(.5,palette.stops[1]);g.addColorStop(1,palette.stops[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(const [x,y,r,c] of [[.2+.08*Math.sin(t*.4),.25,.62,palette.glows[0]],[.8+.07*Math.cos(t*.3),.65,.55,palette.glows[1]],[.52,.12+.1*Math.sin(t*.24),.45,palette.glows[2]]]){let R=Math.max(w,h)*r,gr=ctx.createRadialGradient(w*x,h*y,0,w*x,h*y,R);gr.addColorStop(0,`rgba(${c},${theme==='minimal'?.11:.21})`);gr.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h)}drawAmbient(ctx,w,h,t,theme);for(let p of points){p.y-=p.s*motionStep;p.x+=Math.sin(t+p.p)*.15*motionStep;if(p.y< -5){p.y=h+5;p.x=Math.random()*w}let a=.28+.35*(.5+.5*Math.sin(t*2+p.p));ctx.beginPath();ctx.fillStyle=`rgba(${palette.dot},${a})`;ctx.shadowBlur=9;ctx.shadowColor=`rgb(${palette.dot})`;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.shadowBlur=0;requestAnimationFrame(frame)}frame()}
+if(isStage)initStage();else initConsole();
+</script></body></html>
