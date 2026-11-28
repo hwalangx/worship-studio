@@ -244,3 +244,9 @@ These checks do not measure projector compatibility or GPU performance. Direct e
 [Worship Studio Noncommercial License 1.0](LICENSE) permits noncommercial use, modification and redistribution while keeping the notices and restrictions. Commercial use and sales need prior written permission from the repository owner. Church offerings, tithes and voluntary donations do not by themselves make ordinary worship use commercial.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or propose improvements. Do not submit copyrighted lyrics, personal saved HTML files or credentials. If this helps your service team, a GitHub star can help other churches find it.
+
+## Export a song to PowerPoint
+
+Select a song and click **Download PPTX** in the top bar. Each lyric card becomes one editable slide, including blank interludes. The deck uses 16:9 widescreen and the selected top, center or bottom text position. Unsaved lyric edits are included.
+
+Animated backgrounds are captured as **still images**; animation is not included. Text remains editable in PowerPoint. Font appearance may vary by computer. Export works offline and exports the selected song only. Files use the song title and a timestamp.
