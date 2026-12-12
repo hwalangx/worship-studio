@@ -250,3 +250,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or propose improvements. 
 Select a song and click **Download PPTX** in the top bar. Each lyric card becomes one editable slide, including blank interludes. The deck uses 16:9 widescreen and the selected top, center or bottom text position. Unsaved lyric edits are included.
 
 Animated backgrounds are captured as **still images**; animation is not included. Text remains editable in PowerPoint. Font appearance may vary by computer. Export works offline and exports the selected song only. Files use the song title and a timestamp.
+
+## Rename a song
+
+Select a library song and click **Rename song**, or edit **Song title** in the editor and click **Rename** (Enter also works). The song keeps its lyrics, folder and playlist references. The current output title updates when that song is live; blackout remains enabled. Use **Save HTML** to take the renamed library to another computer.
