@@ -177,7 +177,9 @@ Select a song, then click a thumbnail in **Backgrounds**. The selection is saved
 
 Changing the current live song's background updates output. Blackout remains enabled if it was already on.
 
-### Position and preview
+### Font size, position and preview
+
+Use **Live output → Font size** to resize lyrics in the preview and output window immediately. The slider applies to all songs, from 50% to 200% in 5% steps. **Reset** restores 100%. Long slides shrink to fit without changing your setting. The browser and **Save HTML** remember the setting. PPTX exports also use it as the starting size.
 
 Choose **Top**, **Center** or **Bottom** under **Text position**.
 
