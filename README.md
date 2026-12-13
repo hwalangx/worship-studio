@@ -20,7 +20,7 @@ A single HTML file for preparing lyrics, organizing a service running order and 
 | --- | --- |
 | Searchable song library and service playlists | A clean, separate lyrics output window |
 | Click-to-live slides and keyboard navigation | Top, center or bottom text placement |
-| Multi-slide editing and blank interludes | 31 built-in animated backgrounds |
+| Multi-slide editing and blank interludes | 31 animated backgrounds and 8 solid colors |
 | Portable HTML backup with your own content | A preview that follows the output aspect ratio |
 
 **Free for noncommercial use, including ordinary church services with voluntary offerings. Sales and commercial use require prior written permission.** See [LICENSE](LICENSE) and the [Korean explanation](LICENSE.ko.md). This is source-available software, not an unrestricted open-source license. No song or lyric rights are included.
@@ -57,7 +57,7 @@ Song titles, lyrics and custom folder names are never automatically translated. 
 | Upper left: Library | Original songs and library folders |
 | Lower left: Playlists | Service running orders |
 | Center: Slide cards | Select, edit, arrange and send slides live |
-| Lower center: Backgrounds | Choose animated backgrounds |
+| Lower center: Backgrounds | Choose a solid color or animated background |
 | Upper right: Live output | Preview, text position and blackout |
 | Lower right: Song editor | Edit the selected slide or all lyrics |
 
@@ -171,9 +171,11 @@ Enter part of a title or lyric in the top search box. Search respects the select
 
 Click a result to jump to and send its first matching lyric slide. If only the title matches, it opens the first slide. Clear the search box to show all songs in the selected folder.
 
-### Animated backgrounds
+### Solid colors and animated backgrounds
 
-Select a song, then click a thumbnail in **Backgrounds**. The selection is saved for that song. All **31 backgrounds** work offline.
+Select a song, then click a thumbnail in **Backgrounds**. The selection is saved for that song. All **8 solid colors and 31 animated backgrounds** work offline.
+
+Choose **Solid colors → Black** for white lyrics on pure black. **Blackout** hides the lyrics too. Solid colors pause animation and carry over to your saved HTML and PPTX slides.
 
 Changing the current live song's background updates output. Blackout remains enabled if it was already on.
 
