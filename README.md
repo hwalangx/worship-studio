@@ -183,6 +183,8 @@ Changing the current live song's background updates output. Blackout remains ena
 
 Use **Live output → Font size** to resize lyrics in the preview and output window immediately. The slider applies to all songs, from 50% to 200% in 5% steps. **Reset** restores 100%. Long slides shrink to fit without changing your setting. The browser and **Save HTML** remember the setting. PPTX exports also use it as the starting size.
 
+Use **Live output → Line sizes** to scale each line from 50% to 200% of the master font size. For example, try 110% for the original, 75% for pronunciation and 90% for translation. A manual line break starts a new line. Wrapped words keep their original size. Enable **Customize this song** to override the shared settings for the current song. Turning it off removes the override. The preview, output window, HTML backup and PPTX export all use these sizes.
+
 Choose **Top**, **Center** or **Bottom** under **Text position**.
 
 The preview scales the actual output layout to fit its panel, preserving text wrapping and aspect ratio. Before an output window is opened, the default reference is 1920×1080. Resizing the preview panel does not resize the output window.

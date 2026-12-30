@@ -13,3 +13,19 @@ for(const [lang,expected] of [['en',['','Verse 1','Chorus','Verse 2','','']],['k
 assert.match(vm.runInContext("pptSectionShape('A & B')",context),/A &amp; B/);
 assert.equal(vm.runInContext("pptSectionShape('')",context),'');
 console.log('PASS: 20 still backgrounds, editable section labels, title and interlude exclusions');
+
+const run=expr=>vm.runInContext(expr,context);
+assert.equal(run("logicalLines('A\\r\\nB\\nC').length"),3);
+assert.equal(run("linePercent([125,75],2)"),100);
+assert.equal(run("linePercent([999],0)"),100);
+run("commonSizes=[120,85,75]");
+assert.equal(run('sizesFor({})[1]'),85);
+assert.equal(run('sizesFor({lineSizes:[100,110]})[1]'),110);
+assert.equal(run("makePortableSnapshot().values[LINE_SIZE_KEY]"),'[120,85,75]');
+context.document.createElement=()=>({getContext:()=>({measureText:t=>({width:t.length*100})})});
+const mixed=run("pptLayout('test test test test\\nB\\nC',100,'','middle')");
+assert.equal(mixed.lines.length,4);
+assert.equal(mixed.lines[0].fontSize,mixed.lines[1].fontSize);
+assert.ok(mixed.lines[1].fontSize>mixed.lines[2].fontSize&&mixed.lines[2].fontSize>mixed.lines[3].fontSize);
+assert.equal(mixed.used,mixed.lines.reduce((v,l)=>v+l.step,0));
+console.log('PASS: line sizes, defaults, song overrides, portable backup and wrapped PPTX lines');
