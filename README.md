@@ -251,9 +251,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or propose improvements. 
 
 ## Export a song to PowerPoint
 
-Select a song and click **Download PPTX** in the top bar. Each lyric card becomes one editable slide, including blank interludes. The deck uses 16:9 widescreen and the selected top, center or bottom text position. Unsaved lyric edits are included.
+Choose a song and click **Download PPTX**. Pick one of 20 still backgrounds or **Use song background**. Section labels such as Verse 1 and Chorus appear at the top left of tagged lyric slides. Choose English, Korean or Off. Title slides and blank interludes stay free of labels.
 
-Animated backgrounds are captured as **still images**; animation is not included. Text remains editable in PowerPoint. Font appearance may vary by computer. Export works offline and exports the selected song only. Files use the song title and a timestamp.
+Preview slides with the arrows, then select **Save PPTX**. Each card becomes a 16:9 slide with separately editable lyrics and section labels. **Save background as PNG** downloads the selected image at 1920 × 1080. These options leave live output unchanged.
 
 ## Rename a song
 
