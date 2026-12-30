@@ -29,3 +29,18 @@ assert.equal(mixed.lines[0].fontSize,mixed.lines[1].fontSize);
 assert.ok(mixed.lines[1].fontSize>mixed.lines[2].fontSize&&mixed.lines[2].fontSize>mixed.lines[3].fontSize);
 assert.equal(mixed.used,mixed.lines.reduce((v,l)=>v+l.step,0));
 console.log('PASS: line sizes, defaults, song overrides, portable backup and wrapped PPTX lines');
+
+assert.equal(run('fontFor({}).id'),'system');
+assert.equal(run('fontFor({}).bold'),true);
+assert.equal(run("fontFor({all:{face:'unknown',bold:1}}).latin"),'Arial');
+run("sharedFont={all:{face:'georgia',bold:false,italic:true},lines:[null,{face:'batang',bold:true,italic:false}]}");
+assert.equal(run("fontsFor({lyricFont:{all:{face:'dotum'}}}).all.face"),'dotum');
+assert.equal(run("JSON.parse(makePortableSnapshot().values[LYRIC_FONT_KEY]).lines[1].face"),'batang');
+const sample=run("pptLayout('test test test test\\nB',100,'','middle')");
+assert.equal(sample.lines[0].font.latin,'Georgia');
+assert.equal(sample.lines[1].font.italic,true);
+assert.equal(sample.lines[1].font.bold,false);
+assert.equal(sample.lines.at(-1).font.ea,'Batang');
+assert.equal(sample.lines.at(-1).font.italic,false);
+assert.equal(sample.lines.at(-1).font.bold,true);
+console.log('PASS: font defaults, shared and local styles, backup and styled PPTX wrapping');

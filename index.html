@@ -575,6 +575,27 @@ body:not(.stage-mode) #linePanel {position:fixed;inset:auto;margin:0;box-sizing:
 #linePanel #lineDone {background:var(--ui-accent);color:#251b11;font-weight:700}
 #linePanel footer {border-top:1px solid var(--ui-border);padding-top:12px}
 
+body:not(.stage-mode) #linePanel {width:min(366px,calc(100vw - 16px));padding:14px 16px}
+#linePanel #lineHelp {margin:7px 0 9px;word-break:keep-all}
+#linePanel #fontMain {padding:9px 10px;background:var(--ui-canvas);border-radius:6px}
+#linePanel #fontMain b {display:block;color:var(--ui-accent);margin-bottom:6px;font-size:12px}
+#linePanel .type-strip {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) repeat(3,30px);gap:5px;align-items:center}
+#linePanel .type-strip select {width:100%;min-width:0;font-size:12px;height:29px;padding:3px 6px}
+#linePanel .type-strip button {padding:0;min-width:0;height:29px;font:700 15px Arial,sans-serif;display:grid;place-items:center}
+#linePanel button[data-type="italic"] {font:italic 700 18px Georgia,serif}
+#linePanel button[data-type="reset"] {font-size:17px;font-weight:400;color:var(--ui-muted)}
+#linePanel button[aria-pressed="true"] {border-color:#db9e66;background:#69472d;color:#ffdbb2}
+#linePanel #lineRows {margin:8px 0 10px;max-height:clamp(120px,calc(100vh - 305px),448px);scrollbar-gutter:stable;padding-right:4px}
+#lineRows .line-row {padding:9px 0 10px;row-gap:3px}
+#lineRows .line-row span {padding-right:3px;font-size:13px;color:var(--ui-text)}
+#lineRows .line-row output {grid-area:2/3/3/4}
+#lineRows .line-row span {grid-column:2/-1}
+#lineRows .line-row input {grid-row:2}
+#linePanel #fontNote {margin:0 0 9px;font-size:11px;line-height:1.4;word-break:keep-all}
+body:not(.stage-mode) #lineToggle {padding:6px 7px}
+.position-choice select {flex:1 1 68px}
+@media(max-width:1100px){.position-choice{flex-wrap:wrap}}
+
 </style></head><body><a class="studio-skip" href="#slidesWorkspace">가사 작업 영역으로 이동</a><div id="app"></div><script>
 const portableSnapshot=(()=>{try{return JSON.parse(document.getElementById('portableSnapshot')?.textContent||'null')}catch(e){return null}})();
 const STORAGE_TIME_KEY='worship_clean_saved_at_v1',LIVE_STATE_KEY='worship_clean_live_state_v1';
@@ -599,7 +620,7 @@ function validLiveState(state){return !!state&&typeof state.text==='string'&&typ
 
 // Interface localization: never translate stored song titles or lyric text.
 const UI_LANGUAGE_KEY='worship_clean_ui_language_v1';
-const UI_EN=Object.freeze({"줄별 크기":"Line sizes","단색":"Solid colors","검은색":"Black","차콜":"Charcoal","남색":"Navy","파랑":"Blue","청록":"Teal","녹색":"Forest","보라":"Purple","와인":"Wine","찬양 스튜디오":"Worship Studio","예배 송출":"Worship output","예배 송출 콘솔":"Worship console","가사 클릭으로 바로 송출":"Click a slide to go live","제목·가사 검색":"Search titles & lyrics","찬양 제목 또는 가사 검색":"Search song titles or lyrics","송출 화면 열기":"Open output","HTML 저장":"Save HTML","라이브러리":"Library","+ 폴더":"+ Folder","이름 변경":"Rename","폴더 삭제":"Delete folder","+ 찬양 추가":"+ Add song","선택 곡 삭제":"Delete song","전체 찬양":"All songs","미분류":"Unfiled","♫ 원본 찬양":"♫ Songs","선택 곡 이동":"Move song","재생 목록":"Playlists","+ 선택한 찬양 담기":"+ Add selected song","가사 슬라이드":"Lyric slides","카드 크기":"Card size","선택 복사":"Copy selected","붙여넣기":"Paste","선택 삭제":"Delete selected","전체 선택":"Select all","◀ 이전":"◀ Previous","다음 ▶":"Next ▶","선택 가사 송출":"Go live","+ 간주 빈 슬라이드":"+ Blank slide","가사 조작 안내":"Slide controls","배경 라이브러리":"Backgrounds","현재 송출":"Live output","가사 위치":"Text position","가사 크기":"Font size","기본값":"Reset","가사 크기를 100%로 되돌리기":"Reset font size to 100%","위":"Top","가운데":"Center","아래":"Bottom","검정 화면 ON/OFF":"Blackout ON/OFF","검정 화면 ON · 해제하기":"Blackout ON · Disable","검정 화면 OFF · 켜기":"Blackout OFF · Enable","가사 지우기":"Clear lyrics","찬양 편집":"Song editor","찬양 제목":"Song title","선택 가사":"Selected slide","전체 가사":"All lyrics","선택 가사 편집":"Edit selected slide","전체 가사 편집":"Edit all lyrics","변경 저장 · HTML 내려받기":"Save changes · Download HTML","가사 작업 영역으로 이동":"Skip to slides","클릭 송출":"Click to go live","이전·다음":"Previous / next","다음":"Next","구분 선택":"Section","전주":"Intro","1절":"Verse 1","2절":"Verse 2","3절":"Verse 3","4절":"Verse 4","후렴":"Chorus","프리코러스":"Pre-chorus","브리지":"Bridge","간주":"Interlude","반복":"Repeat","마무리":"Ending","간주 · 배경만 송출":"Interlude · Background only","찬양을 선택하세요":"Select a song","검색 결과가 없거나 등록된 찬양이 없습니다.":"No songs match this folder and search.","등록된 가사가 없습니다.":"No slides yet.","찬양을 추가하세요.":"Add a song to get started.","배경을 클릭하면 선택한 곡에 저장됩니다.":"Click a background to save it for the selected song.","예배·공연별 폴더를 만들어 주세요.":"Create a playlist folder for your service.","선택한 찬양 담기로 순서를 구성하세요.":"Add songs to build your running order.","라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.":"Drag library songs onto a playlist folder. The same song can appear more than once.","곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.":"Selecting a song sends its first slide live. Blackout remains on until you disable it.","클릭한 가사 한 박스만 수정합니다. 줄바꿈은 같은 박스 안에 유지되며, 비워 두면 간주 화면이 됩니다.":"Edit only the selected slide. Line breaks stay within the slide. Leave it empty for a background-only interlude.","곡 전체를 수정합니다. 빈 줄로 박스를 구분하며 [간주]로 빈 화면을 넣습니다.":"Edit the entire song. Separate slides with a blank line. Use [Interlude] for a blank slide.","가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.":"Click: go live · Space: next slide · Checkbox: select multiple · Shift+click: range · Ctrl+click: add to selection. Paste inserts after the selected slide.","빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 편집용 구분 표시는 송출되지 않습니다.":"Separate slides with a blank line. Use [Interlude] for a blank slide. Choose a section above each card and drag cards to reorder. Section labels are not shown on the output.","키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.":"Use ← / → to go live with the previous / next slide, or Space for the next slide. Shortcuts are disabled in text fields and menus. Navigation stops at either end. Move the output window to your second monitor and press F11. Use the same browser for both windows.","영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.":"Drag panel dividers to resize. Your work is saved in this browser. To move to another computer, download and take your saved HTML file.","팝업 차단을 해제하세요.":"Allow pop-ups to open the output window.","제목을 입력해 주세요.":"Enter a song title.","라이브러리 폴더 이름":"Library folder name","폴더 이름 변경":"Rename folder","폴더를 삭제할까요? 찬양 원본은 미분류로 이동합니다.":"Delete this folder? Its songs will move to Unfiled.","재생 목록 폴더 이름 (예: 주일 2부 예배)":"Playlist folder name (e.g. Sunday service)","재생 목록 이름 변경":"Rename playlist","재생 목록 폴더를 삭제할까요? 라이브러리 원본은 유지됩니다.":"Delete this playlist folder? Library songs will be kept.","라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?":"Delete this library song? It will also be removed from all playlists.","브라우저 저장에 실패했습니다. HTML 저장으로 백업하세요.":"Browser storage failed. Use Save HTML to back up your work.","폴더 저장에 실패했습니다. HTML 저장을 해 주세요.":"Could not save folders. Use Save HTML to back up your work.","위로":"Move up","아래로":"Move down","목록에서 빼기":"Remove from playlist","끌어서 순서 변경":"Drag to reorder","위아래로 끌어서 높이 조절":"Drag up or down to resize","위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화":"Drag vertically to resize · Double-click to reset","첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행":"First slide, line 1\nFirst slide, line 2\n\nSecond slide, line 1\nSecond slide, line 2","푸른빛 · 보라 입자":"Blue · Violet particles","황금빛 · 따뜻한 입자":"Gold · Warm particles","에메랄드 · 청록 입자":"Emerald · Teal particles","노을빛 · 분홍 입자":"Sunset · Pink particles","밤하늘 · 별빛":"Night sky · Stars","심플 · 은은한 빛":"Minimal · Soft light","오로라 · 흐르는 빛의 장막":"Aurora · Flowing light","바다 · 잔잔한 물결":"Ocean · Gentle waves","새벽 · 하늘빛 광선":"Dawn · Light rays","은하 · 회전하는 별빛":"Galaxy · Orbiting stars","숲 · 날아다니는 반딧불":"Forest · Fireflies","봄 · 흩날리는 꽃잎":"Spring · Falling petals","하늘 · 천천히 흐르는 구름":"Sky · Drifting clouds","물빛 · 퍼지는 잔물결":"Water · Ripples","입자 · 푸른빛과 보라":"Particles · Blue and violet","입자 · 따뜻한 황금빛":"Particles · Golden bokeh","입자 · 에메랄드 청록":"Particles · Emerald teal","입자 · 분홍빛 물결":"Particles · Pink waves","입자 · 깊은 밤 별빛":"Particles · Deep night stars","입자 · 은은한 회색 빛":"Particles · Soft gray light","연결선 · 푸른빛 별자리":"Connections · Blue constellation","색빛 · 부드러운 오로라":"Color · Soft aurora","네온 · 푸른빛 물결":"Neon · Blue waves","십자가 · 황금빛 별무리":"Cross · Golden stars","물결 · 겹쳐 흐르는 푸른 비단":"Waves · Blue silk","광선 · 황금빛 은혜":"Rays · Golden grace","벚꽃 · 바람에 흩날리는 꽃잎":"Cherry blossoms · Drifting petals","교회 · 새벽 언덕의 십자가":"Church · Cross at dawn","교회 · 스테인드글라스 빛":"Church · Stained glass","교회 · 평안의 촛불":"Church · Candlelight","교회 · 말씀 위에 내리는 빛":"Church · Light on the Word","OUTPUT · 대기":"OUTPUT · Ready","원본 찬양 이동할 폴더":"Destination library folder","라이브러리와 재생 목록 높이 조절":"Resize library and playlist panels","찬양 목록 너비 조절":"Resize library width","가사 카드 크기":"Slide card size","가사 선택 및 송출 도구":"Slide selection and output tools","가사와 배경 목록 높이 조절":"Resize slides and backgrounds","찬양 배경 선택":"Song background","가사 영역 너비 조절":"Resize slide workspace width","송출 미리보기와 편집 높이 조절":"Resize output preview and editor","가사 편집 범위":"Lyrics editing scope","PPTX 다운로드":"Download PPTX","PPTX 만드는 중…":"Creating PPTX…","선택한 곡 전체를 PPTX로 저장합니다. 배경은 정지 이미지이며 가사는 편집할 수 있습니다.":"Export the entire selected song as PPTX. Backgrounds are still images; lyrics remain editable.","곡 제목 변경":"Rename song","제목 변경":"Rename","새 찬양 제목을 입력하세요.":"Enter a new song title."});
+const UI_EN=Object.freeze({"글꼴 · 줄별 크기":"Font & sizes","단색":"Solid colors","검은색":"Black","차콜":"Charcoal","남색":"Navy","파랑":"Blue","청록":"Teal","녹색":"Forest","보라":"Purple","와인":"Wine","찬양 스튜디오":"Worship Studio","예배 송출":"Worship output","예배 송출 콘솔":"Worship console","가사 클릭으로 바로 송출":"Click a slide to go live","제목·가사 검색":"Search titles & lyrics","찬양 제목 또는 가사 검색":"Search song titles or lyrics","송출 화면 열기":"Open output","HTML 저장":"Save HTML","라이브러리":"Library","+ 폴더":"+ Folder","이름 변경":"Rename","폴더 삭제":"Delete folder","+ 찬양 추가":"+ Add song","선택 곡 삭제":"Delete song","전체 찬양":"All songs","미분류":"Unfiled","♫ 원본 찬양":"♫ Songs","선택 곡 이동":"Move song","재생 목록":"Playlists","+ 선택한 찬양 담기":"+ Add selected song","가사 슬라이드":"Lyric slides","카드 크기":"Card size","선택 복사":"Copy selected","붙여넣기":"Paste","선택 삭제":"Delete selected","전체 선택":"Select all","◀ 이전":"◀ Previous","다음 ▶":"Next ▶","선택 가사 송출":"Go live","+ 간주 빈 슬라이드":"+ Blank slide","가사 조작 안내":"Slide controls","배경 라이브러리":"Backgrounds","현재 송출":"Live output","가사 위치":"Text position","가사 크기":"Font size","기본값":"Reset","가사 크기를 100%로 되돌리기":"Reset font size to 100%","위":"Top","가운데":"Center","아래":"Bottom","검정 화면 ON/OFF":"Blackout ON/OFF","검정 화면 ON · 해제하기":"Blackout ON · Disable","검정 화면 OFF · 켜기":"Blackout OFF · Enable","가사 지우기":"Clear lyrics","찬양 편집":"Song editor","찬양 제목":"Song title","선택 가사":"Selected slide","전체 가사":"All lyrics","선택 가사 편집":"Edit selected slide","전체 가사 편집":"Edit all lyrics","변경 저장 · HTML 내려받기":"Save changes · Download HTML","가사 작업 영역으로 이동":"Skip to slides","클릭 송출":"Click to go live","이전·다음":"Previous / next","다음":"Next","구분 선택":"Section","전주":"Intro","1절":"Verse 1","2절":"Verse 2","3절":"Verse 3","4절":"Verse 4","후렴":"Chorus","프리코러스":"Pre-chorus","브리지":"Bridge","간주":"Interlude","반복":"Repeat","마무리":"Ending","간주 · 배경만 송출":"Interlude · Background only","찬양을 선택하세요":"Select a song","검색 결과가 없거나 등록된 찬양이 없습니다.":"No songs match this folder and search.","등록된 가사가 없습니다.":"No slides yet.","찬양을 추가하세요.":"Add a song to get started.","배경을 클릭하면 선택한 곡에 저장됩니다.":"Click a background to save it for the selected song.","예배·공연별 폴더를 만들어 주세요.":"Create a playlist folder for your service.","선택한 찬양 담기로 순서를 구성하세요.":"Add songs to build your running order.","라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.":"Drag library songs onto a playlist folder. The same song can appear more than once.","곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.":"Selecting a song sends its first slide live. Blackout remains on until you disable it.","클릭한 가사 한 박스만 수정합니다. 줄바꿈은 같은 박스 안에 유지되며, 비워 두면 간주 화면이 됩니다.":"Edit only the selected slide. Line breaks stay within the slide. Leave it empty for a background-only interlude.","곡 전체를 수정합니다. 빈 줄로 박스를 구분하며 [간주]로 빈 화면을 넣습니다.":"Edit the entire song. Separate slides with a blank line. Use [Interlude] for a blank slide.","가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.":"Click: go live · Space: next slide · Checkbox: select multiple · Shift+click: range · Ctrl+click: add to selection. Paste inserts after the selected slide.","빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 편집용 구분 표시는 송출되지 않습니다.":"Separate slides with a blank line. Use [Interlude] for a blank slide. Choose a section above each card and drag cards to reorder. Section labels are not shown on the output.","키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.":"Use ← / → to go live with the previous / next slide, or Space for the next slide. Shortcuts are disabled in text fields and menus. Navigation stops at either end. Move the output window to your second monitor and press F11. Use the same browser for both windows.","영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.":"Drag panel dividers to resize. Your work is saved in this browser. To move to another computer, download and take your saved HTML file.","팝업 차단을 해제하세요.":"Allow pop-ups to open the output window.","제목을 입력해 주세요.":"Enter a song title.","라이브러리 폴더 이름":"Library folder name","폴더 이름 변경":"Rename folder","폴더를 삭제할까요? 찬양 원본은 미분류로 이동합니다.":"Delete this folder? Its songs will move to Unfiled.","재생 목록 폴더 이름 (예: 주일 2부 예배)":"Playlist folder name (e.g. Sunday service)","재생 목록 이름 변경":"Rename playlist","재생 목록 폴더를 삭제할까요? 라이브러리 원본은 유지됩니다.":"Delete this playlist folder? Library songs will be kept.","라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?":"Delete this library song? It will also be removed from all playlists.","브라우저 저장에 실패했습니다. HTML 저장으로 백업하세요.":"Browser storage failed. Use Save HTML to back up your work.","폴더 저장에 실패했습니다. HTML 저장을 해 주세요.":"Could not save folders. Use Save HTML to back up your work.","위로":"Move up","아래로":"Move down","목록에서 빼기":"Remove from playlist","끌어서 순서 변경":"Drag to reorder","위아래로 끌어서 높이 조절":"Drag up or down to resize","위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화":"Drag vertically to resize · Double-click to reset","첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행":"First slide, line 1\nFirst slide, line 2\n\nSecond slide, line 1\nSecond slide, line 2","푸른빛 · 보라 입자":"Blue · Violet particles","황금빛 · 따뜻한 입자":"Gold · Warm particles","에메랄드 · 청록 입자":"Emerald · Teal particles","노을빛 · 분홍 입자":"Sunset · Pink particles","밤하늘 · 별빛":"Night sky · Stars","심플 · 은은한 빛":"Minimal · Soft light","오로라 · 흐르는 빛의 장막":"Aurora · Flowing light","바다 · 잔잔한 물결":"Ocean · Gentle waves","새벽 · 하늘빛 광선":"Dawn · Light rays","은하 · 회전하는 별빛":"Galaxy · Orbiting stars","숲 · 날아다니는 반딧불":"Forest · Fireflies","봄 · 흩날리는 꽃잎":"Spring · Falling petals","하늘 · 천천히 흐르는 구름":"Sky · Drifting clouds","물빛 · 퍼지는 잔물결":"Water · Ripples","입자 · 푸른빛과 보라":"Particles · Blue and violet","입자 · 따뜻한 황금빛":"Particles · Golden bokeh","입자 · 에메랄드 청록":"Particles · Emerald teal","입자 · 분홍빛 물결":"Particles · Pink waves","입자 · 깊은 밤 별빛":"Particles · Deep night stars","입자 · 은은한 회색 빛":"Particles · Soft gray light","연결선 · 푸른빛 별자리":"Connections · Blue constellation","색빛 · 부드러운 오로라":"Color · Soft aurora","네온 · 푸른빛 물결":"Neon · Blue waves","십자가 · 황금빛 별무리":"Cross · Golden stars","물결 · 겹쳐 흐르는 푸른 비단":"Waves · Blue silk","광선 · 황금빛 은혜":"Rays · Golden grace","벚꽃 · 바람에 흩날리는 꽃잎":"Cherry blossoms · Drifting petals","교회 · 새벽 언덕의 십자가":"Church · Cross at dawn","교회 · 스테인드글라스 빛":"Church · Stained glass","교회 · 평안의 촛불":"Church · Candlelight","교회 · 말씀 위에 내리는 빛":"Church · Light on the Word","OUTPUT · 대기":"OUTPUT · Ready","원본 찬양 이동할 폴더":"Destination library folder","라이브러리와 재생 목록 높이 조절":"Resize library and playlist panels","찬양 목록 너비 조절":"Resize library width","가사 카드 크기":"Slide card size","가사 선택 및 송출 도구":"Slide selection and output tools","가사와 배경 목록 높이 조절":"Resize slides and backgrounds","찬양 배경 선택":"Song background","가사 영역 너비 조절":"Resize slide workspace width","송출 미리보기와 편집 높이 조절":"Resize output preview and editor","가사 편집 범위":"Lyrics editing scope","PPTX 다운로드":"Download PPTX","PPTX 만드는 중…":"Creating PPTX…","선택한 곡 전체를 PPTX로 저장합니다. 배경은 정지 이미지이며 가사는 편집할 수 있습니다.":"Export the entire selected song as PPTX. Backgrounds are still images; lyrics remain editable.","곡 제목 변경":"Rename song","제목 변경":"Rename","새 찬양 제목을 입력하세요.":"Enter a new song title."});
 let uiLanguage=(()=>{try{return appStorage.getItem(UI_LANGUAGE_KEY)==='ko'?'ko':'en'}catch(e){return 'en'}})();
 function translateUIMessage(value){
 const text=String(value??'');if(uiLanguage!=='en')return text;
@@ -694,6 +715,95 @@ function normalizeLyricsSize(value){
 }
 let lyricsSize=normalizeLyricsSize(appStorage.getItem(LYRICS_SIZE_KEY));
 let lyricsPosition=savedPosition();
+// Store only preset IDs and booleans. Font names in CSS and Open XML come from this list.
+const LYRIC_FONT_KEY=LYRICS_SIZE_KEY+'_font';
+const LYRIC_FONTS=[
+ ['system','Arial','Malgun Gothic','기본 글꼴'],
+ ['malgun','Malgun Gothic','Malgun Gothic','맑은 고딕'],
+ ['dotum','Dotum','Dotum','돋움'],['gulim','Gulim','Gulim','굴림'],
+ ['batang','Batang','Batang','바탕'],['gungsuh','Gungsuh','Gungsuh','궁서'],
+ ['arial','Arial'],['calibri','Calibri'],['segoe','Segoe UI'],['tahoma','Tahoma'],
+ ['verdana','Verdana'],['georgia','Georgia'],['times','Times New Roman']
+];
+function readLyricFont(){
+ try{const value=JSON.parse(appStorage.getItem(LYRIC_FONT_KEY));if(value&&typeof value==='object'&&!Array.isArray(value))return value}catch(e){}
+ return {}
+}
+let sharedFont=readLyricFont();
+function fontsFor(s){return s?.lyricFont??sharedFont}
+function fontFor(settings,index=-1){
+ const base=settings?.all,row=settings?.lines?.[index];
+ const opt=key=>typeof row?.[key]==='boolean'?row[key]:base?.[key];
+ const face=LYRIC_FONTS.find(a=>a[0]===row?.face)||LYRIC_FONTS.find(a=>a[0]===base?.face)||LYRIC_FONTS[0];
+ const [id,latin,ea='Malgun Gothic']=face;
+ const family='"'+latin+'", "'+ea+'", "Malgun Gothic", sans-serif';
+ return {id,latin,ea,bold:opt('bold')!==false,italic:opt('italic')===true,
+  family:id==='system'?'system-ui, "Malgun Gothic", sans-serif':family,pptFamily:family}
+}
+function styleLyric(el,f){
+ el.style.fontFamily=f.family;
+ el.style.fontWeight=f.bold?(f.id==='system'?'800':'700'):'400';
+ el.style.fontStyle=f.italic?'italic':'normal'
+}
+function pptLyricFont(f,px){
+ return (f.italic?'italic ':'')+(f.bold?'700 ':'400 ')+px+'px '+f.pptFamily
+}
+function saveFontChoice(index,field,value){
+ const s=song(),settings=fontsFor(s),all={...settings.all};
+ const lines=Array.isArray(settings.lines)?settings.lines.slice():[];
+ const target=index<0?all:{...lines[index]};
+ if(field==='reset'){
+  if(index<0)Object.keys(all).forEach(k=>delete all[k]);
+  else lines[index]=null
+ }else{
+  if(value===undefined)delete target[field];else target[field]=value;
+  if(index>=0)lines[index]=Object.keys(target).length?target:null
+ }
+ const next={all,lines};
+ if(Array.isArray(s?.lineSizes)){s.lyricFont=next;save()}
+ else{
+  sharedFont=next;
+  try{appStorage.setItem(LYRIC_FONT_KEY,JSON.stringify(next))}catch(e){}
+ }
+ syncLineSizes();send();drawLive();showFontChoices()
+}
+function fontControls(index,en){
+ const bar=document.createElement('div'),picker=document.createElement('select');
+ const scope=index<0?(en?'All lines':'전체 줄'):(en?'Line '+(index+1):(index+1)+'줄');
+ bar.className='type-strip';bar.dataset.line=index;
+ picker.setAttribute('aria-label',scope+(en?' font':' 글꼴'));
+ if(index>=0)picker.add(new Option(en?'Use main font':'전체 글꼴 따르기',''));
+ for(const [id,name,,ko] of LYRIC_FONTS){
+  const option=new Option(en?(id==='system'?'Default font':name):(ko||name),id);
+  option.style.fontFamily=fontFor({all:{face:id}}).family;picker.add(option)
+ }
+ picker.onchange=()=>saveFontChoice(index,'face',picker.value||undefined);
+ bar.append(picker);
+ for(const [key,mark,label] of [['bold','B',en?'Bold':'굵게'],['italic','I',en?'Italic':'기울임'],['reset','↶',index<0?(en?'Restore default font and style':'기본 글꼴과 서식으로 복원'):(en?'Inherit font and style':'전체 글꼴과 서식 따르기')]]){
+  const button=document.createElement('button');
+  button.type='button';button.dataset.type=key;button.textContent=mark;
+  button.title=label;button.setAttribute('aria-label',scope+' '+label);
+  button.onclick=()=>{
+   const settings=fontsFor(song());
+   let value=!fontFor(settings,index)[key];
+   if(index>=0&&value===fontFor(settings)[key])value=undefined;
+   saveFontChoice(index,key,value)
+  };
+  bar.append(button)
+ }
+ return bar
+}
+function showFontChoices(){
+ const settings=fontsFor(song());
+ for(const bar of $('linePanel').querySelectorAll('.type-strip')){
+  const i=Number(bar.dataset.line),f=fontFor(settings,i),picker=bar.querySelector('select');
+  picker.value=i<0?f.id:settings.lines?.[i]?.face||'';
+  if(picker.selectedIndex<0)picker.value='';
+  for(const key of ['bold','italic'])bar.querySelector('[data-type="'+key+'"]').setAttribute('aria-pressed',String(f[key]));
+  if(i>=0)styleLyric(bar.parentElement.querySelector('span'),f)
+ }
+}
+
 const LINE_SIZE_KEY=LYRICS_SIZE_KEY+'_lines';
 function readLineSizes(){
  try{const a=JSON.parse(appStorage.getItem(LINE_SIZE_KEY));if(Array.isArray(a))return a.map(normalizeLyricsSize)}catch(e){}
@@ -705,15 +815,17 @@ function linePercent(sizes,i){return normalizeLyricsSize(sizes?.[i])}
 function logicalLines(text){return String(text??'').replace(/\r\n?/g,'\n').split('\n')}
 
 // Block rows keep wrapped words at the size of their source line.
-function paintLines(el,text,sizes){
+function paintLines(el,text,sizes,fonts=sharedFont){
+ styleLyric(el,fontFor(fonts));
  const rows=logicalLines(text);
- const mixed=rows.some((_,i)=>linePercent(sizes,i)!==100);
+ const mixed=rows.some((_,i)=>linePercent(sizes,i)!==100||fonts?.lines?.[i]);
  el.classList.toggle('scaled-lines',mixed);
  if(!mixed){el.textContent=text;return}
  const content=document.createDocumentFragment();
  rows.forEach((row,i)=>{
   const span=document.createElement('span');
   span.style.fontSize=linePercent(sizes,i)+'%';
+  styleLyric(span,fontFor(fonts,i));
   span.textContent=row;
   if(i)content.append('\n');
   content.append(span)
@@ -721,7 +833,8 @@ function paintLines(el,text,sizes){
  el.replaceChildren(content)
 }
 function syncLineSizes(){
- live.lineSizes=sizesFor(songs.find(s=>s.id===live.songId));
+ const current=songs.find(s=>s.id===live.songId);
+ live.lineSizes=sizesFor(current);live.lyricFont=fontsFor(current);
 }
 function placeLinePanel(){
  const box=$('linePanel');if(!box?.matches(':popover-open'))return;
@@ -733,17 +846,18 @@ function refreshLinePanel(opening=false){
  const panel=$('linePanel');if(!opening&&!panel?.matches(':popover-open'))return;
  const current=song(),sizes=sizesFor(current);
  const en=uiLanguage==='en';
- $('lineTitle').textContent=en?'Line sizes':'줄별 크기';
+ $('lineTitle').textContent=en?'Font & sizes':'글꼴 · 줄별 크기';
  $('resetLines').textContent=en?'Reset all to 100%':'모두 100%로';
  const own=Array.isArray(current?.lineSizes);
- $('lineHelp').textContent=en
-  ?(own?'Current song only. ':'Shared across songs. ')+'Each line scales with the master font size. Press Enter to start a new line.'
-  :(own?'현재 곡에만 적용됩니다. ':'곡별 설정이 없는 모든 곡에 적용됩니다. ')+'전체 가사 크기를 기준으로 엔터로 나눈 각 줄의 비율을 정합니다.';
+ $('lineHelp').textContent=en?(own?'This song only.':'Shared across songs.')+' Use B for bold and I for italic.':(own?'현재 곡에만 적용됩니다.':'곡별 설정이 없는 모든 곡에 적용됩니다.')+' B는 굵게, I는 기울임입니다.';
+ $('fontNote').textContent=en?'↶ resets font and style. Missing fonts use a substitute.':'↶ 버튼으로 글꼴과 서식을 되돌립니다. PC에 없는 글꼴은 대체 글꼴로 표시됩니다.';
+ const heading=document.createElement('b');heading.textContent=en?'All lines':'전체 줄';
+ $('fontMain').replaceChildren(heading,fontControls(-1,en));
  $('lineOwn').nextElementSibling.textContent=en?'Customize this song':'이 곡만 따로 설정';
  $('lineDone').textContent=en?'Done':'완료';
  $('lineOwn').checked=own;$('lineOwn').disabled=!current;
  const rows=logicalLines(current?.slides[chosen]);
- const count=(current?.slides||[]).reduce((n,t)=>Math.max(n,logicalLines(t).length),Math.max(3,sizes.length));
+ const count=(current?.slides||[]).reduce((n,t)=>Math.max(n,logicalLines(t).length),Math.max(3,sizes.length,Array.isArray(fontsFor(current).lines)?fontsFor(current).lines.length:0));
  const list=$('lineRows');list.replaceChildren();
  for(let i=0;i<count;i++){
   const row=document.createElement('div'),pct=linePercent(sizes,i);
@@ -760,9 +874,9 @@ function refreshLinePanel(opening=false){
    setLineSizes(current,next)
   };
   range.onchange=()=>{if(own)save()};
-  list.append(row)
+  row.append(fontControls(i,en));list.append(row)
  }
- placeLinePanel()
+ showFontChoices();placeLinePanel()
 }
 function setLineSizes(current,next){
  if(Array.isArray(current?.lineSizes))current.lineSizes=next;
@@ -782,8 +896,8 @@ function initLineSizes(){
  window.addEventListener('resize',placeLinePanel);
  $('lineOwn').onchange=e=>{
   const current=song();if(!current)return;
-  if(e.target.checked)current.lineSizes=commonSizes.slice();
-  else delete current.lineSizes;
+  if(e.target.checked){current.lineSizes=commonSizes.slice();current.lyricFont=JSON.parse(JSON.stringify(sharedFont))}
+  else{delete current.lineSizes;delete current.lyricFont}
   save();syncLineSizes();send();drawLive();refreshLinePanel()
  };
  $('resetLines').onclick=()=>{
@@ -881,7 +995,7 @@ function paintOutputBackground(frame,canvas){
 }
 function initStage(){
 document.body.className='stage-mode';$('app').innerHTML='<div class="stage" id="stage"><canvas id="particles"></canvas><div class="lyrics" id="stageLyrics"></div><div class="hint">송출 화면 · F11 전체 화면</div></div>';
-const render=()=>{paintLines($('stageLyrics'),live.text,live.lineSizes);$('stage').dataset.position=live.position||'middle';$('stage').classList.toggle('black',live.black);$('stage').classList.toggle('full',!!document.fullscreenElement);paintOutputBackground($('stage'),$('particles'));fitLyrics($('stageLyrics'),innerWidth,innerHeight,live.lyricsSize??lyricsSize);reportStageGeometry()};
+const render=()=>{paintLines($('stageLyrics'),live.text,live.lineSizes,live.lyricFont);$('stage').dataset.position=live.position||'middle';$('stage').classList.toggle('black',live.black);$('stage').classList.toggle('full',!!document.fullscreenElement);paintOutputBackground($('stage'),$('particles'));fitLyrics($('stageLyrics'),innerWidth,innerHeight,live.lyricsSize??lyricsSize);reportStageGeometry()};
 const receive=packet=>{if(packet?.kind==='live'&&validLiveState(packet.live)){live=packet.live;render()}};
 if(bc)bc.onmessage=e=>receive(e.data);
 window.addEventListener('message',e=>receive(e.data));
@@ -940,11 +1054,11 @@ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',year:'numeric
 const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
 return 'worship_clean_backup_'+values.year+values.month+values.day+'_'+values.hour+values.minute+values.second+'.json';
 }
-const PORTABLE_KEYS=[LINE_SIZE_KEY,LYRICS_SIZE_KEY,UI_LANGUAGE_KEY,'worship_clean_console_songs_v1','worship_clean_console_songs_v1_attached_20261122_v1','worship_clean_organization_v1','worship_clean_lyrics_position_v1','worship_clean_thumb_size_v1','worship_clean_console_studio_widths_v1','worship_clean_library_playlist_split_v1','worship_clean_live_editor_ratio_v1','worship_clean_background_dock_ratio_v1'];
+const PORTABLE_KEYS=[LYRIC_FONT_KEY,LINE_SIZE_KEY,LYRICS_SIZE_KEY,UI_LANGUAGE_KEY,'worship_clean_console_songs_v1','worship_clean_console_songs_v1_attached_20261122_v1','worship_clean_organization_v1','worship_clean_lyrics_position_v1','worship_clean_thumb_size_v1','worship_clean_console_studio_widths_v1','worship_clean_library_playlist_split_v1','worship_clean_live_editor_ratio_v1','worship_clean_background_dock_ratio_v1'];
 function portableFilename(now=new Date()){return backupFilename(now).replace('worship_clean_backup_','worship_clean_console_studio_').replace(/_(\d{8})_(\d{6})\.json$/,'_$1$2.html')}
 function makePortableSnapshot(){
 const values={};for(const key of PORTABLE_KEYS){try{const value=appStorage.getItem(key);if(value!==null)values[key]=value}catch(e){}}
-values[KEY]=JSON.stringify(songs);values[KEY+'_attached_20261122_v1']='1';values[ORGANIZATION_KEY]=JSON.stringify(organization);values.worship_clean_lyrics_position_v1=lyricsPosition;values[LYRICS_SIZE_KEY]=String(lyricsSize);values[LINE_SIZE_KEY]=JSON.stringify(commonSizes);
+values[KEY]=JSON.stringify(songs);values[KEY+'_attached_20261122_v1']='1';values[ORGANIZATION_KEY]=JSON.stringify(organization);values.worship_clean_lyrics_position_v1=lyricsPosition;values[LYRICS_SIZE_KEY]=String(lyricsSize);values[LINE_SIZE_KEY]=JSON.stringify(commonSizes);values[LYRIC_FONT_KEY]=JSON.stringify(sharedFont);
 return {version:2,id:'studio_v1',savedAt:Math.max(Date.now(),Number(storageRead(STORAGE_TIME_KEY))||0),values,selection:{songId:selected,slide:chosen,library:activeLibrary,playlist:activePlaylist}};
 }
 function downloadPortableHTML(){
@@ -957,7 +1071,7 @@ const source='<!doctype html>\n'+root.outerHTML;
 const blob=new Blob([source],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=portableFilename();anchor.click();setTimeout(()=>URL.revokeObjectURL(url),10000);renderAll();
 }
 function restorePortableSelection(){const state=portableSnapshot?.selection;if(!state)return;if(songs.some(s=>s.id===state.songId)){selected=state.songId;chosen=Math.max(0,Math.min(Number.isInteger(state.slide)?state.slide:0,(song()?.slides.length||1)-1))}activeLibrary=['all','unfiled',...organization.libraryFolders.map(f=>f.id)].includes(state.library)?state.library:'all';activePlaylist=organization.playlists.some(p=>p.id===state.playlist)?state.playlist:organization.playlists[0]?.id||null}
-function initConsole(){restorePortableSelection();document.body.className='';$('app').innerHTML=`<header><div><h1><span class="brand-mark">▶</span> 찬양 스튜디오 <span class="studio-edition">예배 송출</span></h1><small>예배 송출 콘솔 <span class="header-separator">/</span> 가사 클릭으로 바로 송출</small></div><div class="search-box"><label for="songSearch">제목·가사 검색</label><input type="search" id="songSearch" placeholder="찬양 제목 또는 가사 검색" autocomplete="off"></div><div class="row"><label class="language-control"><span>Language</span><select id="uiLanguage" aria-label="Interface language"><option value="ko">한국어</option><option value="en">English</option></select></label><span id="headerLiveState" class="header-live-state">● 대기</span><button id="openStage">송출 화면 열기</button><button id="saveHTML">HTML 저장</button><button id="exportPPTX" title="선택한 곡 전체를 PPTX로 저장합니다. 배경은 정지 이미지이며 가사는 편집할 수 있습니다.">PPTX 다운로드</button></div></header><main id="consoleLayout"><section id="songsPanel"><div id="libraryArea"><h2 class="panel-heading">라이브러리 <span class="heading-en">LIBRARY</span></h2><div class="folder-actions"><button id="newLibraryFolder">+ 폴더</button><button id="renameLibraryFolder">이름 변경</button><button id="deleteLibraryFolder">폴더 삭제</button><button id="add">+ 찬양 추가</button><button id="renameSong" type="button">곡 제목 변경</button><button id="remove" class="danger">선택 곡 삭제</button></div><div id="libraryFolders"></div><div class="library-label">♫ 원본 찬양</div><div id="songList"></div><div class="folder-move" hidden><select id="moveFolder" aria-label="원본 찬양 이동할 폴더"></select><button id="moveSongFolder">선택 곡 이동</button></div><p class="note">곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.</p></div><div id="libraryPlaylistSplitter" role="separator" tabindex="0" aria-label="라이브러리와 재생 목록 높이 조절" aria-orientation="horizontal" aria-valuemin="10" aria-valuemax="90" title="위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화"><span></span></div><div class="playlist-area" id="playlistArea"><h2 class="panel-heading">재생 목록 <span class="heading-en">PLAYLISTS</span></h2><div class="folder-actions"><button id="newPlaylist">+ 폴더</button><button id="renamePlaylist">이름 변경</button><button id="deletePlaylist">폴더 삭제</button></div><div id="playlistFolders"></div><button id="addToPlaylist" class="playlist-add">+ 선택한 찬양 담기</button><p class="note">라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.</p><div id="playlistEntries"></div></div></section><button class="splitter" id="splitOne" role="separator" aria-orientation="vertical" aria-label="찬양 목록 너비 조절"></button><section id="slidesPanel"><div id="slidesWorkspace" tabindex="-1"><div class="slide-heading-row"><span class="workspace-icon" aria-hidden="true">▦</span><h2 id="slideHeading">가사 슬라이드</h2><label class="thumb-size">카드 크기 <input id="thumbSize" type="range" min="150" max="320" step="10" value="210" aria-label="가사 카드 크기"></label></div><div class="toolbar bulk-tools" role="toolbar" aria-label="가사 선택 및 송출 도구"><button id="copySlides">선택 복사</button><button id="pasteSlides">붙여넣기</button><button id="deleteSlides" class="danger">선택 삭제</button><button id="selectAllSlides">전체 선택</button><span id="selectionCount" role="status"></span><span class="toolbar-divider" aria-hidden="true"></span><button id="prev">◀ 이전</button><button id="next">다음 ▶</button><button id="send">선택 가사 송출</button><button id="insertBlank">+ 간주 빈 슬라이드</button></div><details class="studio-help"><summary>가사 조작 안내</summary><p class="note">가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.</p></details><div id="slideList"></div></div><div class="horizontal-divider" id="backgroundDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="가사와 배경 목록 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="backgroundArea"><div class="background-heading"><h2>배경 라이브러리</h2><span id="backgroundSongLabel"></span></div><select id="themeSelect" aria-label="찬양 배경 선택" hidden></select><div class="solid-row"><span id="solidLabel">단색</span><div id="solidGallery" role="group" aria-labelledby="solidLabel"></div></div><div id="backgroundGallery"></div></div></section><button class="splitter" id="splitTwo" role="separator" aria-orientation="vertical" aria-label="가사 영역 너비 조절"></button><section id="previewPanel"><div id="liveArea"><h2 class="panel-heading"><span class="live-dot"></span> 현재 송출 <span class="heading-en">LIVE OUTPUT</span></h2><div class="position-setting"><label for="lyricsPosition">가사 위치</label><div class="position-choice"><select id="lyricsPosition"><option value="top">위</option><option value="middle">가운데</option><option value="bottom">아래</option></select><button type="button" id="lineToggle" popovertarget="linePanel">줄별 크기</button></div><div id="linePanel" popover="auto" role="dialog" aria-labelledby="lineTitle"><div class="line-heading"><strong id="lineTitle">줄별 크기</strong><button id="resetLines" type="button">모두 100%로</button></div><p id="lineHelp">전체 가사 크기를 기준으로 줄마다 비율을 정합니다. 직접 줄을 바꾼 곳에서 다음 줄이 시작됩니다.</p><div id="lineRows"></div><footer><label><input type="checkbox" id="lineOwn"><span>이 곡만 따로 설정</span></label><button type="button" id="lineDone">완료</button></footer></div><label for="lyricsSize">가사 크기</label><div class="font-controls"><input type="range" id="lyricsSize" min="50" max="200" step="5" value="100"><output id="lyricsSizeValue" for="lyricsSize">100%</output><button type="button" id="resetLyricsSize" title="가사 크기를 100%로 되돌리기">기본값</button></div></div><div id="previewFit"><div class="preview" id="previewFrame"><canvas id="previewParticles"></canvas><div class="preview-viewport" id="previewViewport"><div class="lyrics" id="previewText"></div></div></div></div><p class="note" id="previewGeometryNote"></p><div class="status" id="status" role="status"></div><div class="toolbar"><button id="black">검정 화면 ON/OFF</button><button id="clear">가사 지우기</button></div></div><div class="horizontal-divider" id="liveEditorDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="송출 미리보기와 편집 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="editArea"><div id="editor"><h2 class="editor-panel-title">찬양 편집 <span>EDITOR</span></h2><label for="title">찬양 제목</label><div class="song-title-editor"><input id="title" placeholder="찬양 제목"><button id="renameTitle" type="button">제목 변경</button></div><div class="edit-mode-tabs" role="group" aria-label="가사 편집 범위"><button id="editSelected" type="button">선택 가사</button><button id="editAll" type="button">전체 가사</button></div><label for="lyricsInput" id="lyricsEditorLabel">선택 가사 편집</label><p class="note" id="lyricsEditorHint"></p><textarea id="lyricsInput" placeholder="첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행"></textarea><div class="toolbar"><button id="saveSong">변경 저장 · HTML 내려받기</button></div><p class="note">빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 편집용 구분 표시는 송출되지 않습니다.</p></div><p class="note">키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.</p><p class="note">영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.</p></div></section></main><footer class="studio-statusbar"><span id="studioLibraryStatus"></span><span class="statusbar-shortcuts">클릭 송출 <kbd>←</kbd><kbd>→</kbd> 이전·다음 <kbd>Space</kbd> 다음</span><span id="studioOutputStatus"></span></footer>`;
+function initConsole(){restorePortableSelection();document.body.className='';$('app').innerHTML=`<header><div><h1><span class="brand-mark">▶</span> 찬양 스튜디오 <span class="studio-edition">예배 송출</span></h1><small>예배 송출 콘솔 <span class="header-separator">/</span> 가사 클릭으로 바로 송출</small></div><div class="search-box"><label for="songSearch">제목·가사 검색</label><input type="search" id="songSearch" placeholder="찬양 제목 또는 가사 검색" autocomplete="off"></div><div class="row"><label class="language-control"><span>Language</span><select id="uiLanguage" aria-label="Interface language"><option value="ko">한국어</option><option value="en">English</option></select></label><span id="headerLiveState" class="header-live-state">● 대기</span><button id="openStage">송출 화면 열기</button><button id="saveHTML">HTML 저장</button><button id="exportPPTX" title="선택한 곡 전체를 PPTX로 저장합니다. 배경은 정지 이미지이며 가사는 편집할 수 있습니다.">PPTX 다운로드</button></div></header><main id="consoleLayout"><section id="songsPanel"><div id="libraryArea"><h2 class="panel-heading">라이브러리 <span class="heading-en">LIBRARY</span></h2><div class="folder-actions"><button id="newLibraryFolder">+ 폴더</button><button id="renameLibraryFolder">이름 변경</button><button id="deleteLibraryFolder">폴더 삭제</button><button id="add">+ 찬양 추가</button><button id="renameSong" type="button">곡 제목 변경</button><button id="remove" class="danger">선택 곡 삭제</button></div><div id="libraryFolders"></div><div class="library-label">♫ 원본 찬양</div><div id="songList"></div><div class="folder-move" hidden><select id="moveFolder" aria-label="원본 찬양 이동할 폴더"></select><button id="moveSongFolder">선택 곡 이동</button></div><p class="note">곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.</p></div><div id="libraryPlaylistSplitter" role="separator" tabindex="0" aria-label="라이브러리와 재생 목록 높이 조절" aria-orientation="horizontal" aria-valuemin="10" aria-valuemax="90" title="위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화"><span></span></div><div class="playlist-area" id="playlistArea"><h2 class="panel-heading">재생 목록 <span class="heading-en">PLAYLISTS</span></h2><div class="folder-actions"><button id="newPlaylist">+ 폴더</button><button id="renamePlaylist">이름 변경</button><button id="deletePlaylist">폴더 삭제</button></div><div id="playlistFolders"></div><button id="addToPlaylist" class="playlist-add">+ 선택한 찬양 담기</button><p class="note">라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.</p><div id="playlistEntries"></div></div></section><button class="splitter" id="splitOne" role="separator" aria-orientation="vertical" aria-label="찬양 목록 너비 조절"></button><section id="slidesPanel"><div id="slidesWorkspace" tabindex="-1"><div class="slide-heading-row"><span class="workspace-icon" aria-hidden="true">▦</span><h2 id="slideHeading">가사 슬라이드</h2><label class="thumb-size">카드 크기 <input id="thumbSize" type="range" min="150" max="320" step="10" value="210" aria-label="가사 카드 크기"></label></div><div class="toolbar bulk-tools" role="toolbar" aria-label="가사 선택 및 송출 도구"><button id="copySlides">선택 복사</button><button id="pasteSlides">붙여넣기</button><button id="deleteSlides" class="danger">선택 삭제</button><button id="selectAllSlides">전체 선택</button><span id="selectionCount" role="status"></span><span class="toolbar-divider" aria-hidden="true"></span><button id="prev">◀ 이전</button><button id="next">다음 ▶</button><button id="send">선택 가사 송출</button><button id="insertBlank">+ 간주 빈 슬라이드</button></div><details class="studio-help"><summary>가사 조작 안내</summary><p class="note">가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.</p></details><div id="slideList"></div></div><div class="horizontal-divider" id="backgroundDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="가사와 배경 목록 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="backgroundArea"><div class="background-heading"><h2>배경 라이브러리</h2><span id="backgroundSongLabel"></span></div><select id="themeSelect" aria-label="찬양 배경 선택" hidden></select><div class="solid-row"><span id="solidLabel">단색</span><div id="solidGallery" role="group" aria-labelledby="solidLabel"></div></div><div id="backgroundGallery"></div></div></section><button class="splitter" id="splitTwo" role="separator" aria-orientation="vertical" aria-label="가사 영역 너비 조절"></button><section id="previewPanel"><div id="liveArea"><h2 class="panel-heading"><span class="live-dot"></span> 현재 송출 <span class="heading-en">LIVE OUTPUT</span></h2><div class="position-setting"><label for="lyricsPosition">가사 위치</label><div class="position-choice"><select id="lyricsPosition"><option value="top">위</option><option value="middle">가운데</option><option value="bottom">아래</option></select><button type="button" id="lineToggle" popovertarget="linePanel">글꼴 · 줄별 크기</button></div><div id="linePanel" popover="auto" role="dialog" aria-labelledby="lineTitle"><div class="line-heading"><strong id="lineTitle">줄별 크기</strong><button id="resetLines" type="button">모두 100%로</button></div><p id="lineHelp">전체 가사 크기를 기준으로 줄마다 비율을 정합니다. 직접 줄을 바꾼 곳에서 다음 줄이 시작됩니다.</p><div id="fontMain"></div><div id="lineRows"></div><p id="fontNote"></p><footer><label><input type="checkbox" id="lineOwn"><span>이 곡만 따로 설정</span></label><button type="button" id="lineDone">완료</button></footer></div><label for="lyricsSize">가사 크기</label><div class="font-controls"><input type="range" id="lyricsSize" min="50" max="200" step="5" value="100"><output id="lyricsSizeValue" for="lyricsSize">100%</output><button type="button" id="resetLyricsSize" title="가사 크기를 100%로 되돌리기">기본값</button></div></div><div id="previewFit"><div class="preview" id="previewFrame"><canvas id="previewParticles"></canvas><div class="preview-viewport" id="previewViewport"><div class="lyrics" id="previewText"></div></div></div></div><p class="note" id="previewGeometryNote"></p><div class="status" id="status" role="status"></div><div class="toolbar"><button id="black">검정 화면 ON/OFF</button><button id="clear">가사 지우기</button></div></div><div class="horizontal-divider" id="liveEditorDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="송출 미리보기와 편집 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="editArea"><div id="editor"><h2 class="editor-panel-title">찬양 편집 <span>EDITOR</span></h2><label for="title">찬양 제목</label><div class="song-title-editor"><input id="title" placeholder="찬양 제목"><button id="renameTitle" type="button">제목 변경</button></div><div class="edit-mode-tabs" role="group" aria-label="가사 편집 범위"><button id="editSelected" type="button">선택 가사</button><button id="editAll" type="button">전체 가사</button></div><label for="lyricsInput" id="lyricsEditorLabel">선택 가사 편집</label><p class="note" id="lyricsEditorHint"></p><textarea id="lyricsInput" placeholder="첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행"></textarea><div class="toolbar"><button id="saveSong">변경 저장 · HTML 내려받기</button></div><p class="note">빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 편집용 구분 표시는 송출되지 않습니다.</p></div><p class="note">키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.</p><p class="note">영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.</p></div></section></main><footer class="studio-statusbar"><span id="studioLibraryStatus"></span><span class="statusbar-shortcuts">클릭 송출 <kbd>←</kbd><kbd>→</kbd> 이전·다음 <kbd>Space</kbd> 다음</span><span id="studioOutputStatus"></span></footer>`;
 $('renameSong').onclick=promptSongRename;$('renameTitle').onclick=()=>renameSongTitle($('title').value);$('title').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();renameSongTitle(e.currentTarget.value)}});$('saveHTML').onclick=downloadPortableHTML;$('exportPPTX').onclick=openPptPicker;initLyricsEditor();initOrganizer();initLyricsSize();initLineSizes();$('lyricsPosition').value=lyricsPosition;$('lyricsPosition').addEventListener('change',()=>{lyricsPosition=$('lyricsPosition').value;live.position=lyricsPosition;try{appStorage.setItem('worship_clean_lyrics_position_v1',lyricsPosition)}catch(e){}send();drawLive()});$('songSearch').addEventListener('input',renderSongList);$('openStage').onclick=()=>{const stageUrl=new URL(location.href);stageUrl.searchParams.set('stage','1');stageWindow=window.open(stageUrl.href,'worship-stage','width=1280,height=720');if(!stageWindow)alert('팝업 차단을 해제하세요.');else setTimeout(send,600)};$('add').onclick=()=>{let s={id:'song_'+Date.now()+'_'+Math.random().toString(36).slice(2),title:uiLanguage==='en'?'New song':'새 찬양',theme:'blue',folderId:organization.libraryFolders.some(f=>f.id===activeLibrary)?activeLibrary:'',slides:[uiLanguage==='en'?'Enter lyrics here':'가사를 입력하세요']};songs.push(s);selected=s.id;chosen=0;save();renderAll()};$('remove').onclick=()=>{if(!song()||!confirm('라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?'))return;organization.playlists.forEach(p=>p.entries=p.entries.filter(e=>e.songId!==selected));saveOrganization();songs=songs.filter(s=>s.id!==selected);selected=songs[0]?.id||null;chosen=0;save();renderAll()};$('saveSong').onclick=()=>{const s=song();if(!s)return;if(!renameSongTitle($('title').value))return;s.theme=$('themeSelect').value;save();downloadPortableHTML()};$('copySlides').onclick=copySlides;$('pasteSlides').onclick=pasteSlides;$('deleteSlides').onclick=deleteSlides;$('selectAllSlides').onclick=()=>{multiSelection=new Set(song()?.slides.map((_,i)=>i)||[]);renderSlides()};$('insertBlank').onclick=()=>{const s=song();if(!s)return;const pos=Math.min(chosen+1,s.slides.length);s.tags=s.slides.map((_,i)=>s.tags?.[i]||'');s.slides.splice(pos,0,'');s.tags.splice(pos,0,'간주');chosen=pos;save();renderAll()};$('prev').onclick=()=>moveSlide(-1);$('next').onclick=()=>moveSlide(1);$('send').onclick=publishChosen;$('black').onclick=black;$('clear').onclick=()=>publish('','',live.theme);document.addEventListener('keydown',e=>{
 if($('pptDialog')?.open||e.target.closest?.('#linePanel,#lineToggle'))return;
 if(e.defaultPrevented||e.isComposing||e.altKey)return;
@@ -1186,7 +1300,7 @@ $('studioLibraryStatus').textContent='라이브러리 '+songs.length+'곡 · 재
 $('studioOutputStatus').textContent=live.black?'BLACK OUT':active?'LIVE · '+(live.title||'가사'):'OUTPUT · 대기';
 $('slideList')?.querySelectorAll('.slide-card').forEach(card=>{const on=liveSlideMatches(song(),+card.dataset.index);card.classList.toggle('onair',on);if(on)card.setAttribute('aria-label',(+card.dataset.index+1)+'번 가사 송출 중');else card.removeAttribute('aria-label')});
 }
-function drawLive(){updateStudioChrome();if(!$('previewText'))return;$('black').textContent=live.black?'검정 화면 ON · 해제하기':'검정 화면 OFF · 켜기';$('black').classList.toggle('black-active',live.black);$('black').setAttribute('aria-pressed',String(live.black));paintLines($('previewText'),live.black?'':live.text,live.lineSizes);updatePreviewTextSize();$('previewText').parentElement.dataset.position=live.position||'middle';$('status').classList.toggle('on-air',!!(live.text||live.title)&&!live.black);$('status').textContent=live.black?'● 검정 화면 송출 중':(live.text||live.title)?`● 송출 중: ${live.title||'가사'}${!live.text?' · 간주 (배경만)':''}`:'● 송출 대기 중';paintOutputBackground($('previewFrame'),$('previewParticles'))}
+function drawLive(){updateStudioChrome();if(!$('previewText'))return;$('black').textContent=live.black?'검정 화면 ON · 해제하기':'검정 화면 OFF · 켜기';$('black').classList.toggle('black-active',live.black);$('black').setAttribute('aria-pressed',String(live.black));paintLines($('previewText'),live.black?'':live.text,live.lineSizes,live.lyricFont);updatePreviewTextSize();$('previewText').parentElement.dataset.position=live.position||'middle';$('status').classList.toggle('on-air',!!(live.text||live.title)&&!live.black);$('status').textContent=live.black?'● 검정 화면 송출 중':(live.text||live.title)?`● 송출 중: ${live.title||'가사'}${!live.text?' · 간주 (배경만)':''}`:'● 송출 대기 중';paintOutputBackground($('previewFrame'),$('previewParticles'))}
 function drawAmbient(ctx,w,h,t,theme){
 if(w<=0||h<=0)return;ctx.save();
 if(theme==='aurora'){
@@ -1595,7 +1709,7 @@ function pptSectionShape(label){
  '<a:effectLst><a:outerShdw blurRad="33000" dist="12000" dir="5400000" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="95000"/></a:srgbClr></a:outerShdw></a:effectLst>'+
  '<a:latin typeface="Arial"/><a:ea typeface="Malgun Gothic"/></a:rPr><a:t>'+pptXml(label)+'</a:t></a:r></a:p></p:txBody></p:sp>';
 }
-function pptLayout(text,size,label,position,sizes=commonSizes){
+function pptLayout(text,size,label,position,sizes=commonSizes,fonts=sharedFont){
  const top=label?130:54,bottom=label&&position==='middle'?130:54,height=1080-top-bottom;
  const ctx=document.createElement('canvas').getContext('2d'),rows=logicalLines(text);
  let pixels=targetLyricsPixels(1920,size);
@@ -1604,10 +1718,10 @@ function pptLayout(text,size,label,position,sizes=commonSizes){
   let used=0;
   rows.forEach((row,index)=>{
    const px=pixels*linePercent(sizes,index)/100;
-   ctx.font='700 '+px+'px Arial, "Malgun Gothic", sans-serif';
+   const font=fontFor(fonts,index);ctx.font=pptLyricFont(font,px);
    const fontSize=Math.max(100,Math.round(px*50)),step=Math.ceil(px*1.55);
    for(const part of pptWrapLines(row,ctx,1660)){
-    lines.push({text:part,fontSize,step});used+=step
+    lines.push({text:part,fontSize,step,font});used+=step
    }
   });
   if(used<=height-10||pixels<=2)return {lines,used,top,height};
@@ -1652,12 +1766,12 @@ function openPptPicker(){
   ctx.save();ctx.textBaseline='middle';ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
   if(label){ctx.font='bold 36px Arial, "Malgun Gothic", sans-serif';ctx.fillStyle='#ffe2a3';ctx.fillText(label,96,78,864)}
   if(String(text||'').trim()){
-   const {lines,used,top,height}=pptLayout(text,size,label,pos,sizesFor(snapshot));
+   const {lines,used,top,height}=pptLayout(text,size,label,pos,sizesFor(snapshot),fontsFor(snapshot));
     const gap=height-used;
     let y=top+(pos==="bottom"?gap:pos==="top"?0:gap/2);
     ctx.fillStyle="#fff";ctx.textAlign="center";
     for(const line of lines){
-     ctx.font='700 '+line.fontSize/50+'px Arial, "Malgun Gothic", sans-serif';
+     ctx.font=pptLyricFont(line.font,line.fontSize/50);
      ctx.fillText(line.text,960,y+line.step/2);y+=line.step
     }
   }
@@ -1731,7 +1845,7 @@ add('ppt/media/background.png',background);
 selectedSong.slides.forEach((text,i)=>{
 let textbox='';
 const section=pptSection(selectedSong,i,language);
-if(String(text||'').trim()){const layout=pptLayout(text,size,section,position,sizesFor(selectedSong)),anchor={top:'t',middle:'ctr',bottom:'b'}[position]||'ctr';const paragraphs=layout.lines.map(line=>'<a:p><a:pPr algn="ctr"><a:lnSpc><a:spcPts val="'+(line.step*50)+'"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr><a:r><a:rPr lang="en-US" sz="'+line.fontSize+'" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst><a:outerShdw blurRad="63500" dist="19050" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="70000"/></a:srgbClr></a:outerShdw></a:effectLst><a:latin typeface="Arial"/><a:ea typeface="Malgun Gothic"/></a:rPr><a:t xml:space="preserve">'+pptXml(line.text)+'</a:t></a:r><a:endParaRPr sz="'+line.fontSize+'"/></a:p>').join('');
+if(String(text||'').trim()){const layout=pptLayout(text,size,section,position,sizesFor(selectedSong),fontsFor(selectedSong)),anchor={top:'t',middle:'ctr',bottom:'b'}[position]||'ctr';const paragraphs=layout.lines.map(line=>'<a:p><a:pPr algn="ctr"><a:lnSpc><a:spcPts val="'+(line.step*50)+'"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr><a:r><a:rPr lang="en-US" sz="'+line.fontSize+'" b="'+Number(line.font.bold)+'" i="'+Number(line.font.italic)+'"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst><a:outerShdw blurRad="63500" dist="19050" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="70000"/></a:srgbClr></a:outerShdw></a:effectLst><a:latin typeface="'+line.font.latin+'"/><a:ea typeface="'+line.font.ea+'"/></a:rPr><a:t xml:space="preserve">'+pptXml(line.text)+'</a:t></a:r><a:endParaRPr sz="'+line.fontSize+'"/></a:p>').join('');
 textbox='<p:sp><p:nvSpPr><p:cNvPr id="3" name="Editable lyrics"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="609600" y="'+(layout.top*6350)+'"/><a:ext cx="10972800" cy="'+(layout.height*6350)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="'+anchor+'"><a:noAutofit/></a:bodyPr><a:lstStyle/>'+paragraphs+'</p:txBody></p:sp>';
 }
 const picture='<p:pic><p:nvPicPr><p:cNvPr id="2" name="Background"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
