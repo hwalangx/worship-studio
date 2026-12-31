@@ -161,7 +161,7 @@ Clipboard shortcuts in text fields keep their normal text-editing behavior. Slid
 
 Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. Consecutive cards with the same section form one group. A title, blank slide, untagged card or different section ends the group. The card range appears beside the song title.
 
-The preview and output show progress at the bottom right, from **Verse 1 · Start · 1/4** to **Verse 1 · End · 4/4**. Turn off **Live output → Show sections** to hide these labels while keeping the operator cues.
+The preview and output show progress at the bottom right, from **Verse 1 · Start · 1/4** to **Verse 1 · End · 4/4**. Under **Live output**, turn off **Progress** to keep only **Verse 1**. Turn off **Show sections** to hide the whole label. Your progress preference is remembered when you restore the label or save the HTML. Neither switch changes the operator cards or PowerPoint exports.
 
 **+ Blank slide** inserts a background-only slide after the selected slide.
 

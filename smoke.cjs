@@ -63,3 +63,17 @@ assert.equal(run("sectionRuns(example,'').length"),0);
 assert.equal(run("makePortableSnapshot().values[SECTION_KEY]"),'1');
 assert.match(run("pptSectionShape('Title')"),/algn="r"/);
 console.log('PASS: section boundaries, aliases, repeats, exclusions, language and output controls');
+
+run("songs=[{...example,id:'demo'}];live={songId:'demo',slideIndex:1,text:'a'};uiLanguage='ko';syncLiveSection()");
+assert.equal(run('live.sectionText'),'1절 · 시작 · 1/3');
+assert.equal(run("makePortableSnapshot().values[PROGRESS_KEY]"),'1');
+assert.equal(run("showProgress=false;syncLiveSection();live.sectionText"),'1절');
+assert.equal(run("makePortableSnapshot().values[PROGRESS_KEY]"),'0');
+assert.equal(run("sectionRuns(song()||songs[0],'ko')[1].text"),'1절 · 시작 · 1/3');
+assert.equal(run("showSections=false;syncLiveSection();live.sectionText"),'');
+assert.equal(run("showSections=true;syncLiveSection();live.sectionText"),'1절');
+assert.equal(run("songs[0].slides[1]='edited';showProgress=true;syncLiveSection();live.sectionText"),'1절 · 시작 · 1/3');
+assert.equal(run("showProgress=false;syncLiveSection();live.sectionText"),'1절');
+assert.equal(run("uiLanguage='en';live.slideIndex=4;live.text='d';syncLiveSection();live.sectionText"),'Chorus');
+assert.equal(run("live.text='';syncLiveSection();live.sectionText"),'');
+console.log('PASS: independent progress display, saved preference and live edits');
