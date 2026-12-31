@@ -159,7 +159,11 @@ Selecting a song normally starts with its first slide. Selecting a lyric-search 
 
 Clipboard shortcuts in text fields keep their normal text-editing behavior. Slide copying uses the application's internal clipboard. Paste text from other applications into the lyrics editor.
 
-Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. Consecutive cards with the same section form one group. A title, blank slide, untagged card or different section ends the group. The card range appears beside the song title.
+Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. When a full sequence repeats under the same label, each pass gets its own count. Two passes of five slides each start at **1/5**. Repeating just one line does not split the section.
+
+For variations, open the section menu on the first card of the next pass and select **Start a new pass here**. Use **Join previous pass** to remove a boundary or **Use automatic detection here** to clear a manual setting. Turning off Progress also hides the pass number.
+
+A title, blank slide, untagged card or different section ends the group. The card range appears beside the song title.
 
 The preview and output show progress at the bottom right, from **Verse 1 · Start · 1/4** to **Verse 1 · End · 4/4**. Under **Live output**, turn off **Progress** to keep only **Verse 1**. Turn off **Show sections** to hide the whole label. Your progress preference is remembered when you restore the label or save the HTML. Neither switch changes the operator cards or PowerPoint exports.
 

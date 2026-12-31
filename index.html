@@ -613,6 +613,7 @@ body:not(.stage-mode) #lineToggle {padding:6px 7px}
 .slide-card:has(.section-footer:not([hidden])) .onair-badge {bottom:29px;left:5px;right:auto}
 @media(max-width:1080px){.slide-heading-row{flex-wrap:wrap}#sectionRange{font-size:11px}}
 
+html[lang=en] .section-footer:not([hidden]){font-size:10px;padding-inline:4px}
 </style></head><body><a class="studio-skip" href="#slidesWorkspace">가사 작업 영역으로 이동</a><div id="app"></div><script>
 const portableSnapshot=(()=>{try{return JSON.parse(document.getElementById('portableSnapshot')?.textContent||'null')}catch(e){return null}})();
 const STORAGE_TIME_KEY='worship_clean_saved_at_v1',LIVE_STATE_KEY='worship_clean_live_state_v1';
@@ -663,7 +664,7 @@ return text.replace(core,()=>result);
 const uiTextState=new WeakMap(),uiAttributeState=new WeakMap();
 function isUserContent(element){
 if(element?.closest('.ui-interlude'))return false;
-return !!element?.closest('.section-output,.section-footer,#sectionRange,#linePanel,#pptDialog,.song,.playlist-song,#slideHeading,#backgroundSongLabel,#lyricsInput,#title,.thumbnail-text,#previewText,#stageLyrics,#playlistFolders .folder-row span,#moveFolder option');
+return !!element?.closest('.slide-tag optgroup,.section-output,.section-footer,#sectionRange,#linePanel,#pptDialog,.song,.playlist-song,#slideHeading,#backgroundSongLabel,#lyricsInput,#title,.thumbnail-text,#previewText,#stageLyrics,#playlistFolders .folder-row span,#moveFolder option');
 }
 function applyUILanguage(){
 document.documentElement.lang=uiLanguage;const skip=document.querySelector('.studio-skip');if(skip){const label=uiLanguage==='en'?'Skip to slides':'가사 작업 영역으로 이동';if(skip.textContent!==label)skip.textContent=label}document.title=uiLanguage==='en'?'Worship Studio':'찬양 스튜디오';
@@ -730,35 +731,103 @@ const SECTION_KEY=LYRICS_SIZE_KEY+'_sections';
 const PROGRESS_KEY=SECTION_KEY+'_progress';
 let showSections=appStorage.getItem(SECTION_KEY)!=='0';
 let showProgress=appStorage.getItem(PROGRESS_KEY)!=='0';
-// Split at blank, untagged and title slides, even when the same verse resumes.
+// Find a whole repeated sequence, not just a repeated opening line.
+function repeatPeriod(slides,start,end){
+ const length=end-start;
+ if(length<4)return length;
+ const keys=slides.slice(start,end).map(t=>String(t).normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase());
+ const prefix=new Array(length).fill(0);
+ for(let i=1;i<length;i++){
+  let n=prefix[i-1];
+  while(n&&keys[i]!==keys[n])n=prefix[n-1];
+  if(keys[i]===keys[n])n++;
+  prefix[i]=n
+ }
+ const block=length-prefix[length-1];
+ return block>=2&&length%block===0?block:length
+}
+// A cut belongs to the card that starts the new pass. A join suppresses an automatic cut.
+function repeatFlags(s){
+ return s.slides.map((_,i)=>s.repeatCuts?.[i]||0)
+}
+function storeRepeatFlags(s,flags){
+ if(flags.some(Boolean))s.repeatCuts=flags;
+ else delete s.repeatCuts
+}
+function applyRepeatAction(s,i,action){
+ const flags=repeatFlags(s),run=sectionRuns(s,'ko')[i];
+ const automatic=run?.automatic?1:-1;
+ flags[i]=run?.canSplit&&action!==automatic?action:0;
+ storeRepeatFlags(s,flags)
+}
+function pruneRepeatFlags(s){
+ if(!s.repeatCuts)return;
+ const runs=sectionRuns(s,'ko');
+ storeRepeatFlags(s,repeatFlags(s).map((v,i)=>runs[i]?.canSplit?v:0))
+}
 function sectionRuns(s,lang){
  if(!s||!lang)return [];
- const names=s.slides.map((_,i)=>pptSection(s,i,lang)),runs=[];
+ const names=s.slides.map((_,i)=>pptSection(s,i,lang)),runs=[],en=lang==='en';
  for(let start=0,end;start<names.length;start=end){
   end=start+1;
   while(end<names.length&&names[end]===names[start])end++;
-  if(!names[start])continue;
-  const count=end-start;
-  for(let i=start;i<end;i++){
-   const at=i-start+1,en=lang==='en';
-   const edge=count===1?(en?'Start & end':'시작·끝'):at===1?(en?'Start':'시작'):at===count?(en?'End':'끝'):'';
-   const name=names[i],progress=at+'/'+count;
-   const text=[name,edge,progress].filter(Boolean).join(' · ');
-   const range=(start+1)+(count===1?'':'–'+end);
-   runs[i]={text,name,edge,progress,at,count,range}
+  const name=names[start];if(!name)continue;
+  const period=repeatPeriod(s.slides,start,end),bounds=[start];
+  for(let i=start+1;i<end;i++){
+   const cut=s.repeatCuts?.[i];
+   if(cut===1||(cut!==-1&&(i-start)%period===0))bounds.push(i)
+  }
+  const passes=bounds.length;
+  bounds.push(end);
+  for(let p=0;p<passes;p++){
+   const first=bounds[p],limit=bounds[p+1],count=limit-first;
+   const pass=passes>1?(en?'Pass '+(p+1):(p+1)+'회차'):'';
+   const range=(first+1)+(count===1?'':'–'+limit);
+   for(let i=first;i<limit;i++){
+    const at=i-first+1;
+    const edge=count===1?(en?'Start & end':'시작·끝'):at===1?(en?'Start':'시작'):at===count?(en?'End':'끝'):'';
+    const progress=at+'/'+count;
+    const text=[name,pass,edge,progress].filter(Boolean).join(' · ');
+    const automatic=i>start&&(i-start)%period===0;
+    runs[i]={text,name,pass,edge,progress,at,count,range,automatic,canSplit:i>start,canJoin:i===first&&p>0}
+   }
   }
  }
  return runs
 }
 function sectionRange(run){
  if(!run)return '';
- return run.name+'  ·  '+(uiLanguage==='en'?'Slides '+run.range:run.range+'번')+'  ·  '+run.progress
+ const numbers=uiLanguage==='en'?'Slides '+run.range:run.range+'번';
+ return [run.name,run.pass,numbers,run.progress].filter(Boolean).join(' · ')
 }
+function repeatMenu(select,run,flag){
+ let group=select.querySelector('optgroup');
+ if(!run?.canSplit&&!flag){group?.remove();return}
+ const en=uiLanguage==='en';
+ const mode=[en,run?.canSplit,run?.canJoin,flag||0].join('/');
+ if(group?.dataset.mode===mode)return;
+ group?.remove();
+ group=document.createElement('optgroup');
+ group.dataset.mode=mode;
+ group.label=en?'Section repeats':'구간 반복';
+ const add=(label,value)=>{
+  const option=new Option(label,'repeat:'+value);
+  option.dataset.cut=String(value);group.append(option)
+ };
+ if(run?.canSplit){
+  if(run.canJoin)add(en?'Join previous pass':'앞 회차에 합치기',-1);
+  else add(en?'Start a new pass here':'여기서 반복 시작',1)
+ }
+ if(flag)add(en?'Use automatic detection here':'이 카드 자동 감지',0);
+ select.append(group)
+}
+
 function renderSectionCards(){
  const s=song(),list=$('slideList');if(!list)return;
  const runs=sectionRuns(s,uiLanguage);
  for(const footer of list.querySelectorAll('.section-footer')){
   const i=Number(footer.dataset.index),run=runs[i];
+  repeatMenu(footer.closest('.slide-card').querySelector('.slide-tag'),run,s.repeatCuts?.[i]);
   footer.hidden=!run;
   if(!run)continue;
   const color=labelColor(s.tags[i]),bg=labelBackground(s.tags[i]);
@@ -767,7 +836,7 @@ function renderSectionCards(){
   footer.style.setProperty('--progress',(100*run.at/run.count)+'%');
   footer.classList.toggle('boundary',!!run.edge);
   footer.firstElementChild.textContent=run.edge;
-  footer.lastElementChild.textContent=run.name+'  '+run.progress;
+  footer.lastElementChild.textContent=[run.name,run.pass,run.progress].filter(Boolean).join('  ');
   footer.title=sectionRange(run);
  }
  updateRange(runs[chosen])
@@ -1077,7 +1146,7 @@ function updatePreviewTextSize(){
  const {width,height}=outputGeometry;
  layoutLyrics(text,$('previewSection'),width,height,lyricsSize);
 }
-let songs=load(),selected=songs[0]?.id||null,chosen=0,live=loadLiveState()||{text:'',black:false,title:'',theme:'blue',position:lyricsPosition},stageWindow=null;const $=id=>document.getElementById(id);function save(){try{appStorage.setItem(KEY,JSON.stringify(songs))}catch(e){alert('브라우저 저장에 실패했습니다. HTML 저장으로 백업하세요.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function song(){return songs.find(s=>s.id===selected)}let liveSendSequence=0;
+let songs=load(),selected=songs[0]?.id||null,chosen=0,live=loadLiveState()||{text:'',black:false,title:'',theme:'blue',position:lyricsPosition},stageWindow=null;const $=id=>document.getElementById(id);function save(){songs.forEach(pruneRepeatFlags);try{appStorage.setItem(KEY,JSON.stringify(songs))}catch(e){alert('브라우저 저장에 실패했습니다. HTML 저장으로 백업하세요.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function song(){return songs.find(s=>s.id===selected)}let liveSendSequence=0;
 function send(){const packet={kind:'live',live,sentAt:Date.now(),sequence:++liveSendSequence};try{bc?.postMessage(packet)}catch(e){}try{stageWindow?.postMessage(packet,'*')}catch(e){}try{storageWrite(LIVE_STATE_KEY,JSON.stringify(packet))}catch(e){}}
 function publish(text,title,theme='blue',source={}){live={text,black:live.black,title,theme,position:lyricsPosition,lyricsSize,...source};syncLineSizes();syncLiveSection();send();drawLive()}function black(){live.black=!live.black;send();drawLive()}
 let outputGeometry={width:1920,height:1080,connected:false};
@@ -1184,7 +1253,7 @@ const blob=new Blob([source],{type:'text/html;charset=utf-8'}),url=URL.createObj
 }
 function restorePortableSelection(){const state=portableSnapshot?.selection;if(!state)return;if(songs.some(s=>s.id===state.songId)){selected=state.songId;chosen=Math.max(0,Math.min(Number.isInteger(state.slide)?state.slide:0,(song()?.slides.length||1)-1))}activeLibrary=['all','unfiled',...organization.libraryFolders.map(f=>f.id)].includes(state.library)?state.library:'all';activePlaylist=organization.playlists.some(p=>p.id===state.playlist)?state.playlist:organization.playlists[0]?.id||null}
 function initConsole(){restorePortableSelection();document.body.className='';$('app').innerHTML=`<header><div><h1><span class="brand-mark">▶</span> 찬양 스튜디오 <span class="studio-edition">예배 송출</span></h1><small>예배 송출 콘솔 <span class="header-separator">/</span> 가사 클릭으로 바로 송출</small></div><div class="search-box"><label for="songSearch">제목·가사 검색</label><input type="search" id="songSearch" placeholder="찬양 제목 또는 가사 검색" autocomplete="off"></div><div class="row"><label class="language-control"><span>Language</span><select id="uiLanguage" aria-label="Interface language"><option value="ko">한국어</option><option value="en">English</option></select></label><span id="headerLiveState" class="header-live-state">● 대기</span><button id="openStage">송출 화면 열기</button><button id="saveHTML">HTML 저장</button><button id="exportPPTX" title="선택한 곡 전체를 PPTX로 저장합니다. 배경은 정지 이미지이며 가사는 편집할 수 있습니다.">PPTX 다운로드</button></div></header><main id="consoleLayout"><section id="songsPanel"><div id="libraryArea"><h2 class="panel-heading">라이브러리 <span class="heading-en">LIBRARY</span></h2><div class="folder-actions"><button id="newLibraryFolder">+ 폴더</button><button id="renameLibraryFolder">이름 변경</button><button id="deleteLibraryFolder">폴더 삭제</button><button id="add">+ 찬양 추가</button><button id="renameSong" type="button">곡 제목 변경</button><button id="remove" class="danger">선택 곡 삭제</button></div><div id="libraryFolders"></div><div class="library-label">♫ 원본 찬양</div><div id="songList"></div><div class="folder-move" hidden><select id="moveFolder" aria-label="원본 찬양 이동할 폴더"></select><button id="moveSongFolder">선택 곡 이동</button></div><p class="note">곡을 선택하면 첫 번째 가사가 바로 송출됩니다. 검정 화면 ON 중에도 곡 선택이 가능하며 검정 화면은 유지됩니다.</p></div><div id="libraryPlaylistSplitter" role="separator" tabindex="0" aria-label="라이브러리와 재생 목록 높이 조절" aria-orientation="horizontal" aria-valuemin="10" aria-valuemax="90" title="위아래로 끌어 높이 조절 · 두 번 클릭하면 초기화"><span></span></div><div class="playlist-area" id="playlistArea"><h2 class="panel-heading">재생 목록 <span class="heading-en">PLAYLISTS</span></h2><div class="folder-actions"><button id="newPlaylist">+ 폴더</button><button id="renamePlaylist">이름 변경</button><button id="deletePlaylist">폴더 삭제</button></div><div id="playlistFolders"></div><button id="addToPlaylist" class="playlist-add">+ 선택한 찬양 담기</button><p class="note">라이브러리 찬양을 폴더로 끌어 담을 수도 있습니다. 같은 찬양을 여러 번 담을 수 있습니다.</p><div id="playlistEntries"></div></div></section><button class="splitter" id="splitOne" role="separator" aria-orientation="vertical" aria-label="찬양 목록 너비 조절"></button><section id="slidesPanel"><div id="slidesWorkspace" tabindex="-1"><div class="slide-heading-row"><span class="workspace-icon" aria-hidden="true">▦</span><h2 id="slideHeading">가사 슬라이드</h2><span id="sectionRange" hidden></span><label class="thumb-size">카드 크기 <input id="thumbSize" type="range" min="150" max="320" step="10" value="210" aria-label="가사 카드 크기"></label></div><div class="toolbar bulk-tools" role="toolbar" aria-label="가사 선택 및 송출 도구"><button id="copySlides">선택 복사</button><button id="pasteSlides">붙여넣기</button><button id="deleteSlides" class="danger">선택 삭제</button><button id="selectAllSlides">전체 선택</button><span id="selectionCount" role="status"></span><span class="toolbar-divider" aria-hidden="true"></span><button id="prev">◀ 이전</button><button id="next">다음 ▶</button><button id="send">선택 가사 송출</button><button id="insertBlank">+ 간주 빈 슬라이드</button></div><details class="studio-help"><summary>가사 조작 안내</summary><p class="note">가사 클릭: 송출 · Space: 다음 가사 · 체크박스: 여러 가사 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택. 복사한 가사는 선택한 가사 뒤에 붙습니다.</p></details><div id="slideList"></div></div><div class="horizontal-divider" id="backgroundDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="가사와 배경 목록 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="backgroundArea"><div class="background-heading"><h2>배경 라이브러리</h2><span id="backgroundSongLabel"></span></div><select id="themeSelect" aria-label="찬양 배경 선택" hidden></select><div class="solid-row"><span id="solidLabel">단색</span><div id="solidGallery" role="group" aria-labelledby="solidLabel"></div></div><div id="backgroundGallery"></div></div></section><button class="splitter" id="splitTwo" role="separator" aria-orientation="vertical" aria-label="가사 영역 너비 조절"></button><section id="previewPanel"><div id="liveArea"><h2 class="panel-heading"><span class="live-dot"></span> 현재 송출 <span class="section-options"><label class="section-switch"><input id="showSections" type="checkbox" checked>구분 송출</label><label class="section-switch"><input id="showProgress" type="checkbox" checked>진행 순서</label></span></h2><div class="position-setting"><label for="lyricsPosition">가사 위치</label><div class="position-choice"><select id="lyricsPosition"><option value="top">위</option><option value="middle">가운데</option><option value="bottom">아래</option></select><button type="button" id="lineToggle" popovertarget="linePanel">글꼴 · 줄별 크기</button></div><div id="linePanel" popover="auto" role="dialog" aria-labelledby="lineTitle"><div class="line-heading"><strong id="lineTitle">줄별 크기</strong><button id="resetLines" type="button">모두 100%로</button></div><p id="lineHelp">전체 가사 크기를 기준으로 줄마다 비율을 정합니다. 직접 줄을 바꾼 곳에서 다음 줄이 시작됩니다.</p><div id="fontMain"></div><div id="lineRows"></div><p id="fontNote"></p><footer><label><input type="checkbox" id="lineOwn"><span>이 곡만 따로 설정</span></label><button type="button" id="lineDone">완료</button></footer></div><label for="lyricsSize">가사 크기</label><div class="font-controls"><input type="range" id="lyricsSize" min="50" max="200" step="5" value="100"><output id="lyricsSizeValue" for="lyricsSize">100%</output><button type="button" id="resetLyricsSize" title="가사 크기를 100%로 되돌리기">기본값</button></div></div><div id="previewFit"><div class="preview" id="previewFrame"><canvas id="previewParticles"></canvas><div class="preview-viewport" id="previewViewport"><div class="lyrics" id="previewText"></div><div class="section-output" id="previewSection" hidden></div></div></div></div><p class="note" id="previewGeometryNote"></p><div class="status" id="status" role="status"></div><div class="toolbar"><button id="black">검정 화면 ON/OFF</button><button id="clear">가사 지우기</button></div></div><div class="horizontal-divider" id="liveEditorDivider" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="송출 미리보기와 편집 높이 조절" title="위아래로 끌어서 높이 조절"><span></span></div><div id="editArea"><div id="editor"><h2 class="editor-panel-title">찬양 편집 <span>EDITOR</span></h2><label for="title">찬양 제목</label><div class="song-title-editor"><input id="title" placeholder="찬양 제목"><button id="renameTitle" type="button">제목 변경</button></div><div class="edit-mode-tabs" role="group" aria-label="가사 편집 범위"><button id="editSelected" type="button">선택 가사</button><button id="editAll" type="button">전체 가사</button></div><label for="lyricsInput" id="lyricsEditorLabel">선택 가사 편집</label><p class="note" id="lyricsEditorHint"></p><textarea id="lyricsInput" placeholder="첫 화면 1행\n첫 화면 2행\n\n두 번째 화면 1행\n두 번째 화면 2행"></textarea><div class="toolbar"><button id="saveSong">변경 저장 · HTML 내려받기</button></div><p class="note">빈 줄로 슬라이드를 구분합니다. 빈 화면은 [간주], 구분은 각 가사 박스 위의 목록에서 선택하세요. 가사 박스를 끌어 순서를 바꿀 수 있습니다. 구분 송출을 켜면 오른쪽 아래에 구간 이름이 표시됩니다. 진행 순서를 켜면 시작·끝과 순서도 함께 표시됩니다.</p></div><p class="note">키보드 ← → : 이전·다음 가사 즉시 송출 (입력·배경 선택 중에는 제외). 가사 박스 클릭 : 즉시 송출 / 스페이스바 : 다음 가사 즉시 송출. ↑ ↓는 가사 전환에 사용하지 않습니다. 첫 화면과 마지막 화면에서는 멈춥니다. 송출 화면은 두 번째 모니터로 이동하고 F11로 전체 화면 전환하세요. 두 창은 동일 브라우저에서 열어 주세요.</p><p class="note">영역 사이의 손잡이를 좌우로 끌어 너비를 조절할 수 있습니다. 찬양 목록은 현재 브라우저에 자동 저장됩니다. 다른 PC로 옮길 때는 HTML 저장으로 내려받은 파일을 사용하세요.</p></div></section></main><footer class="studio-statusbar"><span id="studioLibraryStatus"></span><span class="statusbar-shortcuts">클릭 송출 <kbd>←</kbd><kbd>→</kbd> 이전·다음 <kbd>Space</kbd> 다음</span><span id="studioOutputStatus"></span></footer>`;
-$('renameSong').onclick=promptSongRename;$('renameTitle').onclick=()=>renameSongTitle($('title').value);$('title').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();renameSongTitle(e.currentTarget.value)}});$('saveHTML').onclick=downloadPortableHTML;$('exportPPTX').onclick=openPptPicker;initLyricsEditor();initOrganizer();initLyricsSize();initLineSizes();initSectionControls();$('lyricsPosition').value=lyricsPosition;$('lyricsPosition').addEventListener('change',()=>{lyricsPosition=$('lyricsPosition').value;live.position=lyricsPosition;try{appStorage.setItem('worship_clean_lyrics_position_v1',lyricsPosition)}catch(e){}send();drawLive()});$('songSearch').addEventListener('input',renderSongList);$('openStage').onclick=()=>{const stageUrl=new URL(location.href);stageUrl.searchParams.set('stage','1');stageWindow=window.open(stageUrl.href,'worship-stage','width=1280,height=720');if(!stageWindow)alert('팝업 차단을 해제하세요.');else setTimeout(send,600)};$('add').onclick=()=>{let s={id:'song_'+Date.now()+'_'+Math.random().toString(36).slice(2),title:uiLanguage==='en'?'New song':'새 찬양',theme:'blue',folderId:organization.libraryFolders.some(f=>f.id===activeLibrary)?activeLibrary:'',slides:[uiLanguage==='en'?'Enter lyrics here':'가사를 입력하세요']};songs.push(s);selected=s.id;chosen=0;save();renderAll()};$('remove').onclick=()=>{if(!song()||!confirm('라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?'))return;organization.playlists.forEach(p=>p.entries=p.entries.filter(e=>e.songId!==selected));saveOrganization();songs=songs.filter(s=>s.id!==selected);selected=songs[0]?.id||null;chosen=0;save();renderAll()};$('saveSong').onclick=()=>{const s=song();if(!s)return;if(!renameSongTitle($('title').value))return;s.theme=$('themeSelect').value;save();downloadPortableHTML()};$('copySlides').onclick=copySlides;$('pasteSlides').onclick=pasteSlides;$('deleteSlides').onclick=deleteSlides;$('selectAllSlides').onclick=()=>{multiSelection=new Set(song()?.slides.map((_,i)=>i)||[]);renderSlides()};$('insertBlank').onclick=()=>{const s=song();if(!s)return;const pos=Math.min(chosen+1,s.slides.length);s.tags=s.slides.map((_,i)=>s.tags?.[i]||'');s.slides.splice(pos,0,'');s.tags.splice(pos,0,'간주');chosen=pos;save();renderAll()};$('prev').onclick=()=>moveSlide(-1);$('next').onclick=()=>moveSlide(1);$('send').onclick=publishChosen;$('black').onclick=black;$('clear').onclick=()=>publish('','',live.theme);document.addEventListener('keydown',e=>{
+$('renameSong').onclick=promptSongRename;$('renameTitle').onclick=()=>renameSongTitle($('title').value);$('title').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();renameSongTitle(e.currentTarget.value)}});$('saveHTML').onclick=downloadPortableHTML;$('exportPPTX').onclick=openPptPicker;initLyricsEditor();initOrganizer();initLyricsSize();initLineSizes();initSectionControls();$('lyricsPosition').value=lyricsPosition;$('lyricsPosition').addEventListener('change',()=>{lyricsPosition=$('lyricsPosition').value;live.position=lyricsPosition;try{appStorage.setItem('worship_clean_lyrics_position_v1',lyricsPosition)}catch(e){}send();drawLive()});$('songSearch').addEventListener('input',renderSongList);$('openStage').onclick=()=>{const stageUrl=new URL(location.href);stageUrl.searchParams.set('stage','1');stageWindow=window.open(stageUrl.href,'worship-stage','width=1280,height=720');if(!stageWindow)alert('팝업 차단을 해제하세요.');else setTimeout(send,600)};$('add').onclick=()=>{let s={id:'song_'+Date.now()+'_'+Math.random().toString(36).slice(2),title:uiLanguage==='en'?'New song':'새 찬양',theme:'blue',folderId:organization.libraryFolders.some(f=>f.id===activeLibrary)?activeLibrary:'',slides:[uiLanguage==='en'?'Enter lyrics here':'가사를 입력하세요']};songs.push(s);selected=s.id;chosen=0;save();renderAll()};$('remove').onclick=()=>{if(!song()||!confirm('라이브러리 원본을 삭제하면 재생 목록에서도 빠집니다. 삭제할까요?'))return;organization.playlists.forEach(p=>p.entries=p.entries.filter(e=>e.songId!==selected));saveOrganization();songs=songs.filter(s=>s.id!==selected);selected=songs[0]?.id||null;chosen=0;save();renderAll()};$('saveSong').onclick=()=>{const s=song();if(!s)return;if(!renameSongTitle($('title').value))return;s.theme=$('themeSelect').value;save();downloadPortableHTML()};$('copySlides').onclick=copySlides;$('pasteSlides').onclick=pasteSlides;$('deleteSlides').onclick=deleteSlides;$('selectAllSlides').onclick=()=>{multiSelection=new Set(song()?.slides.map((_,i)=>i)||[]);renderSlides()};$('insertBlank').onclick=()=>{const s=song();if(!s)return;const pos=Math.min(chosen+1,s.slides.length);s.tags=s.slides.map((_,i)=>s.tags?.[i]||'');if(s.repeatCuts)s.repeatCuts.splice(pos,0,0);s.slides.splice(pos,0,'');s.tags.splice(pos,0,'간주');chosen=pos;save();renderAll()};$('prev').onclick=()=>moveSlide(-1);$('next').onclick=()=>moveSlide(1);$('send').onclick=publishChosen;$('black').onclick=black;$('clear').onclick=()=>publish('','',live.theme);document.addEventListener('keydown',e=>{
 if($('pptDialog')?.open||e.target.closest?.('#linePanel,#lineToggle'))return;
 if(e.defaultPrevented||e.isComposing||e.altKey)return;
 if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
@@ -1320,7 +1389,7 @@ if(!editorDirty)return;const s=songs.find(s=>s.id===editorSongId);if(!s){editorD
 const raw=$('lyricsInput').value.replace(/\r\n?/g,'\n');
 if(editMode==='selected'){
 if(editorSlideIndex>=0&&editorSlideIndex<s.slides.length)s.slides[editorSlideIndex]=raw.trim();
-}else{const parsed=parseSlides(raw);s.slides=parsed.slides;s.tags=parsed.tags;if(s.id===selected)chosen=Math.max(0,Math.min(chosen,s.slides.length-1))}
+}else{const parsed=parseSlides(raw);s.slides=parsed.slides;s.tags=parsed.tags;storeRepeatFlags(s,parsed.cuts);if(s.id===selected)chosen=Math.max(0,Math.min(chosen,s.slides.length-1))}
 editorDirty=false;save();refreshEditedCards(s);
 }
 function refreshEditedCards(s){
@@ -1348,21 +1417,21 @@ $('lyricsInput').addEventListener('change',()=>commitEditorText());
 function switchMode(mode){commitEditorText();editMode=mode;syncLyricsEditor();renderSlides()}
 $('editSelected').onclick=()=>switchMode('selected');$('editAll').onclick=()=>switchMode('all');
 }
-function serializeSlides(s){return s.slides.map((text,i)=>(s.tags?.[i]?'[태그: '+JSON.stringify(s.tags[i])+']\n':'')+(text||'[간주]')).join('\n\n')}
+function serializeSlides(s){return s.slides.map((text,i)=>(s.tags?.[i]?'[태그: '+JSON.stringify(s.tags[i])+']'+(s.repeatCuts?.[i]===1?' [회차: 시작]':s.repeatCuts?.[i]===-1?' [회차: 연결]':'')+'\n':'')+(text||'[간주]')).join('\n\n')}
 function parseSlides(raw){
-const slides=[],tags=[];
+const slides=[],tags=[],cuts=[];
 for(const block of raw.replace(/\r\n?/g,'\n').trim().split(/\n\s*\n+/)){
-let text=block.trim(),tag='';const match=text.match(/^\[태그: (.*)\](?:\n|$)/);
+let text=block.trim(),tag='';const match=text.match(/^\[태그: (.*?)\](?: \[회차: (시작|연결)\])?(?:\n|$)/);
 if(match){try{tag=JSON.parse(match[1]);if(typeof tag!=='string')tag=match[1]}catch(e){tag=match[1]}text=text.slice(match[0].length)}
-slides.push((text==='[간주]'||text==='[Interlude]')?'':text);tags.push(tag);
-}return {slides,tags};
+slides.push((text==='[간주]'||text==='[Interlude]')?'':text);tags.push(tag);cuts.push(match?.[2]==='시작'?1:match?.[2]==='연결'?-1:0);
+}return {slides,tags,cuts};
 }
 let multiSelection=new Set(),selectionSong=null,selectionAnchor=null,slideClipboard=[];
 function selectedIndices(){const s=song();return [...multiSelection].filter(i=>i>=0&&i<(s?.slides.length||0)).sort((a,b)=>a-b)}
-function copySlides(){const s=song();if(!s)return;slideClipboard=selectedIndices().map(i=>({text:s.slides[i],label:s.tags?.[i]||''}));renderBulkTools()}
-function pasteSlides(){const s=song();if(!s||!slideClipboard.length)return;const pos=Math.min(chosen+1,s.slides.length),labels=s.slides.map((_,i)=>s.tags?.[i]||'');s.slides.splice(pos,0,...slideClipboard.map(v=>v.text));labels.splice(pos,0,...slideClipboard.map(v=>v.label));s.tags=labels;chosen=pos;multiSelection=new Set(slideClipboard.map((_,i)=>pos+i));selectionAnchor=pos;save();syncLyricsEditor();renderSlides()}
+function copySlides(){const s=song();if(!s)return;slideClipboard=selectedIndices().map(i=>({text:s.slides[i],label:s.tags?.[i]||'',cut:s.repeatCuts?.[i]||0}));renderBulkTools()}
+function pasteSlides(){const s=song();if(!s||!slideClipboard.length)return;const pos=Math.min(chosen+1,s.slides.length),labels=s.slides.map((_,i)=>s.tags?.[i]||'');const cuts=repeatFlags(s);cuts.splice(pos,0,...slideClipboard.map(v=>v.cut||0));storeRepeatFlags(s,cuts);s.slides.splice(pos,0,...slideClipboard.map(v=>v.text));labels.splice(pos,0,...slideClipboard.map(v=>v.label));s.tags=labels;chosen=pos;multiSelection=new Set(slideClipboard.map((_,i)=>pos+i));selectionAnchor=pos;save();syncLyricsEditor();renderSlides()}
 function deleteSlides(){const s=song(),indices=selectedIndices();if(!s||!indices.length)return;if(!confirm(indices.length+'개 가사를 삭제할까요?'))return;const remove=new Set(indices),remaining=s.slides.map((_,i)=>i).filter(i=>!remove.has(i)),oldChosen=chosen;
-s.tags=remaining.map(i=>s.tags?.[i]||'');s.slides=remaining.map(i=>s.slides[i]);chosen=remaining.includes(oldChosen)?remaining.indexOf(oldChosen):Math.min(remaining.filter(i=>i<oldChosen).length,Math.max(0,remaining.length-1));multiSelection=new Set();selectionAnchor=null;save();syncLyricsEditor();renderSlides()}
+if(s.repeatCuts)storeRepeatFlags(s,remaining.map(i=>s.repeatCuts[i]));s.tags=remaining.map(i=>s.tags?.[i]||'');s.slides=remaining.map(i=>s.slides[i]);chosen=remaining.includes(oldChosen)?remaining.indexOf(oldChosen):Math.min(remaining.filter(i=>i<oldChosen).length,Math.max(0,remaining.length-1));multiSelection=new Set();selectionAnchor=null;save();syncLyricsEditor();renderSlides()}
 function renderBulkTools(){const count=selectedIndices().length;$('selectionCount').textContent=count+'개 선택';$('copySlides').disabled=!count;$('deleteSlides').disabled=!count;$('pasteSlides').disabled=!song()||!slideClipboard.length}
 function chooseSlide(index,e,toggle=false){commitEditorText();if(e.shiftKey&&selectionAnchor!==null){const lo=Math.min(selectionAnchor,index),hi=Math.max(selectionAnchor,index);if(!e.ctrlKey&&!e.metaKey)multiSelection.clear();for(let i=lo;i<=hi;i++)multiSelection.add(i)}else if(toggle||e.ctrlKey||e.metaKey){if(multiSelection.has(index))multiSelection.delete(index);else multiSelection.add(index);selectionAnchor=index}else{multiSelection=new Set([index]);selectionAnchor=index}chosen=index;renderSlides();if(!toggle&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey)publishChosen()}
 const SLIDE_LABELS=['','전주','1절','2절','3절','4절','후렴','프리코러스','브리지','간주','반복','마무리'];
@@ -1375,20 +1444,28 @@ const to=boundary>from?boundary-1:boundary;if(to===from)return;
 const order=s.slides.map((_,i)=>i),labels=s.slides.map((_,i)=>s.tags?.[i]||'');
 const [text]=s.slides.splice(from,1),[label]=labels.splice(from,1),[original]=order.splice(from,1);
 s.slides.splice(to,0,text);labels.splice(to,0,label);order.splice(to,0,original);
-s.tags=labels;chosen=order.indexOf(chosen);multiSelection=new Set([...multiSelection].map(i=>order.indexOf(i)));selectionAnchor=selectionAnchor===null?null:order.indexOf(selectionAnchor);save();syncLyricsEditor();renderSlides();
+if(s.repeatCuts)storeRepeatFlags(s,order.map(i=>s.repeatCuts[i]));s.tags=labels;chosen=order.indexOf(chosen);multiSelection=new Set([...multiSelection].map(i=>order.indexOf(i)));selectionAnchor=selectionAnchor===null?null:order.indexOf(selectionAnchor);save();syncLyricsEditor();renderSlides();
 }
 function thumbnailBackground(theme){const color=solidColor(theme);if(color)return color;const backgrounds={blue:'#101d40,#321c53',gold:'#38200e,#64411e',emerald:'#082c30,#0e4a43',rose:'#3b1c36,#5a2b45',night:'#030818,#152343',minimal:'#101820,#293441',aurora:'#082d34,#3b2459',ocean:'#041a2c,#0b465d',rays:'#182533,#585043',galaxy:'#100a2a,#38205c',fireflies:'#061914,#23402a',petals:'#29192f,#63364e',clouds:'#10273d,#3c546b',rings:'#062831,#224757',ref_blue:'#031025,#280b3a',ref_gold:'#190b03,#64320a',ref_teal:'#00171c,#075053',ref_rose:'#47081d,#a62c64',ref_stars:'#00102c,#081e48',ref_soft:'#27272a,#4a4b50',network:'#0c1627,#1a4155',color_glow:'#123f55,#763b73',neon_wave:'#03070c,#124e68',gold_cross:'#08121c,#64451c',silk_waves:'#031124,#316a8c',amber_rays:'#100902,#62401e',sakura_drift:'#170c1d,#612b4a',church_dawn:'#111c36,#c08348',church_glass:'#121d32,#775c3a',church_candle:'#170e09,#775029',church_word:'#091c28,#8a7754'};return 'radial-gradient(ellipse at 25% 20%,'+(backgrounds[theme]||backgrounds.blue)+')'}
 function initThumbnailSize(){const slider=$('thumbSize');try{const saved=Number(appStorage.getItem('worship_clean_thumb_size_v1'));if(saved>=150&&saved<=320)slider.value=saved}catch(e){}const apply=()=>{$('slideList').style.setProperty('--card-width',slider.value+'px');try{appStorage.setItem('worship_clean_thumb_size_v1',slider.value)}catch(e){}};slider.addEventListener('input',apply);apply()}
 let slideRenderCache={songId:null,signature:null};
 function renderSlides(){
 const s=song(),list=$('slideList');if(selectionSong!==selected){selectionSong=selected;multiSelection.clear();selectionAnchor=null}
-const signature=JSON.stringify([s?.slides||[],s?.tags||[],s?.theme||'blue']);
+const signature=JSON.stringify([s?.slides||[],s?.tags||[],s?.repeatCuts||[],s?.theme||'blue']);
 if(slideRenderCache.songId!==s?.id||slideRenderCache.signature!==signature){
 slideRenderCache={songId:s?.id,signature};
 list.innerHTML=(s?.slides||[]).map((v,i)=>`<div class="slide-card ${i===chosen?'selected':''} ${multiSelection.has(i)?'multi-selected':''}" draggable="true" data-index="${i}"><div class="slide-meta"><input type="checkbox" class="slide-check" data-index="${i}" ${multiSelection.has(i)?'checked':''} aria-label="${i+1}번 가사 선택"><span class="slide-number" aria-label="${i+1}번 슬라이드">${String(i+1).padStart(2,'0')}</span><span class="drag-grip" title="끌어서 순서 변경" aria-hidden="true">⠿</span><select class="slide-tag" style="color:${labelColor(s.tags?.[i]||'')};background-color:${labelBackground(s.tags?.[i]||'')}" data-index="${i}" aria-label="${i+1}번 가사 구분">${labelOptions(s.tags?.[i]||'')}</select></div><button class="slide slide-thumbnail" style="background:${thumbnailBackground(s.theme)}" data-index="${i}"><span class="thumbnail-text">${v?esc(v):'<span class="muted ui-interlude">간주</span>'}</span></button><div class="section-footer" data-index="${i}" hidden><strong></strong><span></span></div><span class="onair-badge">●  송출 중</span></div>`).join('')||'<p class="muted">등록된 가사가 없습니다.</p>';
 list.querySelectorAll('button,.section-footer').forEach(b=>b.onclick=e=>chooseSlide(+b.dataset.index,e));
 list.querySelectorAll('.slide-check').forEach(input=>input.addEventListener('click',e=>chooseSlide(+input.dataset.index,e,true)));
-list.querySelectorAll('.slide-tag').forEach(select=>{select.addEventListener('change',()=>{s.tags=s.tags||[];s.tags[+select.dataset.index]=select.value;select.style.color=labelColor(select.value);select.style.backgroundColor=labelBackground(select.value);save();syncLyricsEditor();refreshSections()});select.addEventListener('dragstart',e=>e.preventDefault());select.addEventListener('pointerdown',()=>select.closest('.slide-card').draggable=false);select.addEventListener('blur',()=>select.closest('.slide-card').draggable=true)});
+list.querySelectorAll('.slide-tag').forEach(select=>{select.addEventListener('change',()=>{const i=+select.dataset.index,action=select.selectedOptions[0]?.dataset.cut;
+ if(action!==undefined){
+  applyRepeatAction(s,i,Number(action));
+  select.value=s.tags?.[i]||''
+ }else{
+  if(s.repeatCuts){const flags=repeatFlags(s);flags[i]=0;storeRepeatFlags(s,flags)}
+  s.tags=s.tags||[];s.tags[i]=select.value
+ }
+ select.style.color=labelColor(select.value);select.style.backgroundColor=labelBackground(select.value);save();syncLyricsEditor();refreshSections()});select.addEventListener('dragstart',e=>e.preventDefault());select.addEventListener('pointerdown',()=>select.closest('.slide-card').draggable=false);select.addEventListener('blur',()=>select.closest('.slide-card').draggable=true)});
 let dragging=null;
 function clearMarks(){list.querySelectorAll('.drop-before,.drop-after').forEach(c=>c.classList.remove('drop-before','drop-after'))}
 list.querySelectorAll('.slide-card').forEach(card=>{
