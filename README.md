@@ -159,7 +159,9 @@ Selecting a song normally starts with its first slide. Selecting a lyric-search 
 
 Clipboard shortcuts in text fields keep their normal text-editing behavior. Slide copying uses the application's internal clipboard. Paste text from other applications into the lyrics editor.
 
-Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. Labels have distinct colors and are visible only in the operator console.
+Drag cards to rearrange them. Use the section menu beside a card number to select Intro, Verse, Chorus, Bridge, Interlude or another available label. Consecutive cards with the same section form one group. A title, blank slide, untagged card or different section ends the group. The card range appears beside the song title.
+
+The preview and output show progress at the bottom right, from **Verse 1 · Start · 1/4** to **Verse 1 · End · 4/4**. Turn off **Live output → Show sections** to hide these labels while keeping the operator cues.
 
 **+ Blank slide** inserts a background-only slide after the selected slide.
 
@@ -255,7 +257,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or propose improvements. 
 
 ## Export a song to PowerPoint
 
-Choose a song and click **Download PPTX**. Pick one of 20 still backgrounds or **Use song background**. Section labels such as Verse 1 and Chorus appear at the top left of tagged lyric slides. Choose English, Korean or Off. Title slides and blank interludes stay free of labels.
+Choose a song and click **Download PPTX**. Pick one of 20 still backgrounds or **Use song background**. The section name, start and end cues and progress appear at the bottom right of tagged lyric slides. Choose English, Korean or Off. Title slides and blank interludes stay free of labels.
 
 Preview slides with the arrows, then select **Save PPTX**. Each card becomes a 16:9 slide with separately editable lyrics and section labels. **Save background as PNG** downloads the selected image at 1920 × 1080. These options leave live output unchanged.
 
